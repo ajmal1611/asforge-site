@@ -1,0 +1,53 @@
+<div class="tl" id="tl" data-preset='__PRESET__'>
+<div class="tl-grid">
+<label class="dz" id="dz" for="file" tabindex="0" role="button" aria-label="Choose images to resize">
+<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="5" stroke="#19E8FF" stroke-width="2.2"/><circle cx="17" cy="20" r="3.4" fill="#FFC53D"/><path d="M7 35l11-10 8 7 6-5 10 9" stroke="#7B61FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<strong>Drop pictures here</strong>
+<span>or tap to choose from your phone or computer. You can also paste with Ctrl+V.</span>
+<small>JPG, PNG, WebP, AVIF, GIF. Many at once.</small>
+<em class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg> Your pictures never leave this device</em>
+</label>
+<input id="file" class="vh" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple>
+
+<aside class="tl-opts" aria-label="Resize settings">
+<h2 class="hd">Settings</h2>
+<div class="seg" role="radiogroup" aria-label="Resize by">
+<button type="button" role="radio" id="m-px" aria-checked="true">Pixels</button>
+<button type="button" role="radio" id="m-pct" aria-checked="false">Percent</button>
+</div>
+<div id="o-px">
+<div class="chips" id="chips" role="group" aria-label="Ready-made sizes">
+<button type="button" class="chip" data-w="1080" data-h="1080" data-fit="cover">Instagram post</button><button type="button" class="chip" data-w="1080" data-h="1920" data-fit="cover">Story / Reel</button><button type="button" class="chip" data-w="1280" data-h="720" data-fit="cover">YouTube thumbnail</button><button type="button" class="chip" data-w="413" data-h="531" data-fit="cover">Passport 35x45 mm</button><button type="button" class="chip" data-w="500" data-h="500" data-fit="cover">WhatsApp profile</button><button type="button" class="chip" data-w="1500" data-h="500" data-fit="cover">X header</button><button type="button" class="chip" data-w="1920" data-h="1080" data-fit="inside">Full HD</button>
+</div>
+<div class="two"><label class="fld">Width (px)<input id="r-w" type="number" min="1" max="12000" inputmode="numeric" placeholder="auto"></label>
+<label class="fld">Height (px)<input id="r-h" type="number" min="1" max="12000" inputmode="numeric" placeholder="auto"></label></div>
+<p class="hint">Fill one box to keep the shape. Fill both to set an exact size.</p>
+<label class="fld">When both are set
+<select id="r-fit"><option value="inside">Fit inside (no cropping)</option><option value="cover">Fill and crop the edges</option><option value="pad">Fit and add background</option><option value="stretch">Stretch to exact size</option></select></label>
+<label class="fld" id="r-bgw" hidden>Background colour<input id="r-bg" type="color" value="#ffffff"></label>
+</div>
+<div id="o-pct" hidden>
+<label class="fld">Scale (%)<input id="r-p" type="number" min="1" max="400" step="any" inputmode="decimal" value="50"></label>
+<p class="hint">50 makes the picture half as wide and half as tall.</p>
+</div>
+<label class="fld">Save as
+<select id="fmt"><option value="auto">Same as original</option><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label>
+<label class="fld" id="q-w">Quality <output id="q-out">90%</output><input id="q" type="range" min="30" max="98" value="90"></label>
+</aside>
+
+<div class="res-wrap">
+<div class="sum" id="sum" hidden>
+<div id="sum-text" role="status"></div>
+<div class="sum-btns"><button type="button" class="btn sm pri" id="zip" hidden>Download all (ZIP)</button><button type="button" class="btn sm" id="clear">Clear all</button></div>
+</div>
+<ul class="res" id="res"></ul>
+</div>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+<dialog id="cmp" class="cmp-dlg" aria-label="Compare before and after">
+<div class="cmp-head"><strong id="cmp-t"></strong><button type="button" class="btn sm" id="cmp-x">Close</button></div>
+<div class="cmp-box" id="cmp-box"><img id="cmp-a" alt="Original"><img id="cmp-b" alt="Resized"><span class="cmp-line" id="cmp-line"></span><span class="cmp-tag l">Original</span><span class="cmp-tag r">Resized</span></div>
+<input id="cmp-r" type="range" min="0" max="100" value="50" aria-label="Slide to compare">
+</dialog>
+<noscript><p class="nojs">This tool needs JavaScript. Please turn it on in your browser.</p></noscript>
+</div>

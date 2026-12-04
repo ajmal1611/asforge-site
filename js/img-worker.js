@@ -2,7 +2,7 @@
 importScripts('/js/img-engine.js');
 self.onmessage = function (e) {
   var m = e.data;
-  ASImg.compress(m.file, m.opts, function (msg) {
+  ASImg.run(m.kind || 'compress', m.file, m.opts, function (msg) {
     self.postMessage({ id: m.id, type: 'progress', msg: msg });
   }, function (t) {
     self.postMessage({ id: m.id, type: 'thumb', blob: t });

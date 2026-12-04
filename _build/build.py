@@ -9,6 +9,34 @@ SRC = os.environ.get("NEXUS_SRC") or os.path.join(ROOT, "_build", "design-source
 S = open(SRC, encoding="utf-8").read()
 SITE = "https://asforge.app"
 
+# ---------- THEMING: turn every hard-coded colour into a CSS variable (palettes live in _build/themes.css) ----------
+HEXMAP = {
+ "#02030a": "--bg0", "#04071a": "--bg0", "#04060f": "--bg0", "#050b1c": "--bg1", "#050a1a": "--bg1", "#080d20": "--bg1", "#08102a": "--bg1", "#0b1430": "--bg2", "#2a2a94": "--a2",
+ "#e6f0ff": "--tx", "#d6e3ff": "--tx", "#c5d2ec": "--tx2", "#c6d4f0": "--tx2", "#b9c8e6": "--tx2", "#a9bbdd": "--tx3",
+ "#93a4c7": "--mu", "#8ca0c6": "--mu", "#7f91b5": "--mu2", "#6f82a8": "--mu2",
+ "#19e8ff": "--a1", "#00e5ff": "--a1", "#2db6ff": "--a1", "#7debff": "--a1l", "#7dd8ff": "--a1l",
+ "#7b61ff": "--a2", "#bdb0ff": "--a2l", "#ff3dcb": "--a3", "#ff9be4": "--a3l",
+ "#ff8a3d": "--a4", "#ffb27d": "--a4l", "#ff5a1f": "--cta2", "#ff6a1f": "--cta2", "#ff8a1f": "--cta2",
+ "#ffc53d": "--a5", "#ffe08a": "--a5l", "#04120a": "--on", "#9a3a0a": "--cta2s", "#0a5f73": "--a1s",
+ "#fff": "--hi", "#ffffff": "--hi"}
+_PANELS = [(8,14,32),(7,14,30),(8,12,28),(5,10,26),(5,14,32),(7,12,28),(10,12,28),(10,10,32),(8,16,30),(8,10,30),(8,16,36),(8,14,30),(6,12,28),(8,18,40),(5,10,24),(3,5,13)]
+RGBMAP = {(120,180,255): "--ln", (160,200,255): "--ln2", (255,197,61): "--a5", (0,229,255): "--a1", (25,232,255): "--a1", (45,182,255): "--a1",
+          (255,61,203): "--a3", (123,97,255): "--a2", (255,138,61): "--a4", (255,106,31): "--cta2", (255,138,31): "--cta2", (2,3,10): "--bg0"}
+for _c in _PANELS: RGBMAP[_c] = "--pn"
+for _c in [(34,20,8),(26,14,8),(30,18,8),(24,8,26),(36,8,34),(26,8,28)]: RGBMAP[_c] = "--pn2"
+
+def retheme(t):
+    def hx(m):
+        v = HEXMAP.get(m.group(0).lower())
+        return "var(%s)" % v if v else m.group(0)
+    t = re.sub(r"(?<![&\w])#[0-9a-fA-F]{6}\b|(?<![&\w])#[0-9a-fA-F]{3}\b", hx, t)
+    def rg(m):
+        v = RGBMAP.get((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+        if not v: return m.group(0)
+        return "color-mix(in srgb,var(%s) %s%%,transparent)" % (v, round(float(m.group(4)) * 100, 1))
+    t = re.sub(r"rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)", rg, t)
+    return t.replace('content="var(--bg0)"', 'content="#0B0720"')
+
 # ---------- pieces extracted from the approved design ----------
 helm = re.search(r"<helmet>(.*?)</helmet>", S, re.S).group(1)
 css = re.search(r"<style>(.*?)</style>", helm, re.S).group(1)
@@ -49,7 +77,7 @@ def footer():
 <div style="flex:1 1 280px;min-width:0"><div class="hd" style="font-weight:700;font-size:22px;margin-bottom:10px">AS Forge</div><p style="margin:0;font-size:14.5px;line-height:1.7;color:#93A4C7;max-width:340px">A software company building fast, secure tools. First product: AS Fetchly.</p></div>
 <nav class="fnav" aria-label="Footer" style="display:flex;flex-wrap:wrap;gap:36px 56px;font-size:14.5px">
 <div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">Company</b><a href="/about">About</a><a href="/projects">Projects</a><a href="/news">News</a><a href="/contact">Contact</a></div>
-<div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">Free Tools</b><a href="/tools/">All tools</a><a href="/tools/compress-image">Image Compressor</a><a href="/tools/compress-image-to-100kb">Image to 100 KB</a></div>
+<div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">Free Tools</b><a href="/tools/">All tools</a><a href="/tools/compress-image">Image Compressor</a><a href="/tools/resize-image">Image Resizer</a><a href="/tools/image-to-pdf">Photos to PDF</a><a href="/tools/compress-image-to-100kb">Image to 100 KB</a></div>
 <div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">AS Fetchly</b><a href="/fetchly">Overview</a><a href="/fetchly#download">Download</a><a href="/faq">FAQ</a></div>
 <div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">Legal</b><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
 </nav></div>
@@ -71,7 +99,7 @@ def block(inner, amb=""):
 def prose(inner):
     return f'<section style="position:relative;z-index:2;padding:20px clamp(20px,5vw,72px) 110px;max-width:900px;margin:0 auto;width:100%;box-sizing:border-box"><div class="prose">{inner}</div></section>'
 
-def page(path, title, desc, content, cur, ld=None, noindex=False, css=(), js=()):
+def _page_raw(path, title, desc, content, cur, ld=None, noindex=False, css=(), js=()):
     url = SITE + (path if path != "/" else "/")
     css_links = "".join('<link rel="stylesheet" href="%s">\n' % c for c in css)
     js_tags = "".join('<script src="%s" defer></script>\n' % j for j in js)
@@ -98,8 +126,10 @@ def page(path, title, desc, content, cur, ld=None, noindex=False, css=(), js=())
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/css/themes.css">
 <link rel="stylesheet" href="/css/site.css">
-{css_links}{ldh}</head>
+{css_links}<script src="/js/theme.js"></script>
+{ldh}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="site">
@@ -114,6 +144,9 @@ def page(path, title, desc, content, cur, ld=None, noindex=False, css=(), js=())
 {js_tags}</body>
 </html>
 '''
+
+def page(*a, **k):
+    return retheme(_page_raw(*a, **k))
 
 def w(path, html):
     fn = os.path.join(ROOT, path.lstrip("/") if path != "/" else "index.html")
@@ -134,7 +167,9 @@ APP = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name":
 
 # ---------- cross-page CSS ----------
 extra_css = open(os.path.join(ROOT, "_build", "extra.css"), encoding="utf-8").read()
-open(os.path.join(ROOT, "css", "site.css"), "w", encoding="utf-8").write(css.strip() + "\n" + extra_css)
+open(os.path.join(ROOT, "css", "site.css"), "w", encoding="utf-8").write(retheme(css.strip() + "\n" + extra_css))
+open(os.path.join(ROOT, "css", "themes.css"), "w", encoding="utf-8").write(open(os.path.join(ROOT, "_build", "themes.css"), encoding="utf-8").read())
+open(os.path.join(ROOT, "css", "tools.css"), "w", encoding="utf-8").write(retheme(open(os.path.join(ROOT, "_build", "tools.css"), encoding="utf-8").read()))
 
 # ---------- TOOLS: registry + helpers (reads _build/tools.json) ----------
 import html as _html
@@ -148,11 +183,12 @@ ICONS = {
 SEARCH_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#19E8FF" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="#19E8FF" stroke-width="2" stroke-linecap="round"/></svg>'
 e = _html.escape
 
+TC = ["var(--a1)", "var(--a3)", "var(--a4)", "var(--a2)"]
 def tool_card(t):
     live = t["status"] == "live"
     badge = '<span class="badge live">LIVE</span>' if live else '<span class="badge soon">COMING SOON</span>'
     inner = f'<div class="ic">{ICONS[t["cat"]]}</div><h3>{e(t["name"])}</h3><p>{e(t["short"])}</p><div class="tg">{badge}<span>{"Open tool &rarr;" if live else ""}</span></div>'
-    st = f'--c:{t["color"]}'
+    st = f'--c:{TC[TD["tools"].index(t) % 4]}'
     if live:
         return f'<a class="tcard panel" data-slug="{t["slug"]}" href="/tools/{t["slug"]}" style="{st}">{inner}</a>'
     return f'<div class="tcard soon" data-slug="{t["slug"]}" style="{st}">{inner}</div>'
@@ -160,14 +196,14 @@ def tool_card(t):
 def tools_strip():
     cards = "".join(tool_card(t) for t in TD["tools"] if t["status"] == "live")
     soon = "".join(tool_card(t) for t in TD["tools"] if t["status"] != "live")
-    return block('<div class="mono" style="font-size:13px;letter-spacing:.12em;color:#19E8FF;margin-bottom:16px">// FREE TOOLS</div><h2 class="hd" style="margin:0 0 16px;font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.06">Free tools that never see your files.</h2><p style="margin:0 0 34px;max-width:720px;font-size:18px;line-height:1.7;color:#C5D2EC">Shrink pictures to an exact size, and soon PDFs, videos and more. Everything runs on your own device: no signup, no upload, no watermark.</p><div class="tgrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">' + cards + soon + '</div><div style="margin-top:30px"><a class="b3d" href="/tools/" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;padding:15px 28px;border-radius:14px">Browse all free tools</a></div>', "radial-gradient(800px 380px at 80% 40%,rgba(25,232,255,.14),transparent 70%)")
+    return block('<div class="mono" style="font-size:13px;letter-spacing:.12em;color:#19E8FF;margin-bottom:16px">// FREE TOOLS</div><h2 class="hd" style="margin:0 0 16px;font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.06">Free tools that never see your files.</h2><p style="margin:0 0 34px;max-width:720px;font-size:18px;line-height:1.7;color:#C5D2EC">Shrink, resize and convert pictures, turn photos into a PDF, and soon more for PDFs and video. Everything runs on your own device: no signup, no upload, no watermark.</p><div class="tgrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">' + cards + soon + '</div><div style="margin-top:30px"><a class="b3d" href="/tools/" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;padding:15px 28px;border-radius:14px">Browse all free tools</a></div>', "radial-gradient(800px 380px at 80% 40%,rgba(25,232,255,.14),transparent 70%)")
 
 TOOL_CSS = ["/css/tools.css"]
 
 # ---------- HOME ----------
 home = fix(hero + sec("download") + sec("about") + sec("lab") + sec("mech") + sec("specs") + sec("live") + sec("plans")) + tools_strip() + fix(cta)
 home = home.replace('href="#about">About AS Forge', 'href="/about">About AS Forge')
-w("/", page("/", "AS Forge | Fast, secure software from the future", "AS Forge builds fast, secure desktop software. Our first product, AS Fetchly, downloads YouTube and TikTok videos, playlists and profiles up to 4K.", home, "/", [ORG, APP], css=TOOL_CSS))
+w("/", page("/", "AS Forge | Fast, secure software from the future", "AS Forge builds fast, secure desktop software. Our first product, AS Fetchly, downloads YouTube and TikTok videos, playlists and profiles up to 4K.", home, "/", [ORG, APP], css=TOOL_CSS, js=["/js/fx.js"]))
 
 # ---------- FETCHLY ----------
 steps = [("Download the installer", "Use the Download button. It is one setup file."),
@@ -264,7 +300,6 @@ for x in posts:
     w(f"/news/{x['slug']}", page(f"/news/{x['slug']}", x["title"] + " | AS Forge", x["summary"], pagehead(x["tag"].upper() + " \u00b7 " + nice(x["date"]), "#19E8FF", x["title"], "") + prose(x["body"] + share), "/news", [ORG, ld]))
 
 # ---------- TOOLS: hub + tool pages ----------
-TOOL_UI = open(os.path.join(ROOT, "_build", "tool-image.html"), encoding="utf-8").read()
 TRUST = '<ul class="trust"><li>Runs on your device</li><li>No signup</li><li>No watermark</li><li>Works on phones</li></ul>'
 WA_LINK = "https://wa.me/923211478590"
 LIVE = [t for t in TD["tools"] if t["status"] == "live"]
@@ -283,6 +318,7 @@ hub_extra = (f'<div class="hs" role="search">{SEARCH_ICON}<input id="ts" type="s
              f'<div class="cats" role="group" aria-label="Filter by type">{cat_btns}</div>')
 hub_head = pagehead("FREE TOOLS", "#19E8FF", "Free tools that never see your files.",
                     "Shrink, convert and improve pictures, PDFs and videos. Everything runs on your own device: no signup, no upload, no watermark. Search for what you need.", hub_extra)
+hub_head = hub_head.replace("</section>", '<div class="stage" aria-hidden="true"><i>' + ICONS["image"] + "</i><i>" + ICONS["pdf"] + "</i><i>" + ICONS["video"] + "</i><i>" + ICONS["image"] + "</i></div></section>", 1)
 hub_index = json.dumps([{k: t.get(k) for k in ("slug", "name", "cat", "short", "keywords", "status")} for t in TD["tools"]], ensure_ascii=False).replace("</", "<\\/")
 why = '<div class="how" style="margin-top:6px"><li><b>Private by design</b><span>Your files are processed inside your browser. They are never uploaded to a server, so there is nothing to leak.</span></li><li><b>Fast and free</b><span>No queues, no signup and no daily limits. Open a tool and start.</span></li><li><b>Made for phones too</b><span>Big buttons, clear steps and light pages. Works on a phone as well as a computer.</span></li></div>'.replace('<div class="how"', '<ol class="how"').replace("</li></div>", "</li></ol>")
 hub_body = (f'<section class="tw tw-sec" style="padding-top:0"><div class="tgrid" id="tgrid">{"".join(tool_card(t) for t in LIVE + SOON)}</div>'
@@ -294,7 +330,7 @@ hub_ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "na
                 "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/tools/{t['slug']}", "name": t["name"]} for i, t in enumerate(LIVE)]}}]
 w("/tools/", page("/tools/", "Free Online Tools: Compress Images and More | AS Forge",
                   "Free, private online tools from AS Forge: compress images to an exact size, with PDF, video and AI tools coming. No signup, no upload.",
-                  hub_head + hub_body, "/tools/", hub_ld, css=TOOL_CSS, js=["/js/tools-hub.js"]))
+                  hub_head + hub_body, "/tools/", hub_ld, css=TOOL_CSS, js=["/js/tools-hub.js", "/js/fx.js"]))
 tool_urls = ["/tools/"]
 
 # ----- tool pages and size pages -----
@@ -305,26 +341,26 @@ def tool_page(t, v=None):
     intro = v["intro"] if v else t["intro"]
     title = v["title"] if v else t["title"]
     desc = v["desc"] if v else t["desc"]
-    preset = {"mode": "target", "kb": v["kb"]} if v else {}
-    ui = TOOL_UI.replace("__PRESET__", json.dumps(preset))
+    preset = v["preset"] if v else {}
+    ui = open(os.path.join(ROOT, "_build", t["ui"]), encoding="utf-8").read().replace("__PRESET__", e(json.dumps(preset)).replace("&quot;", "\""))
     steps = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in t["steps"])
-    core = [t["faq"][i] for i in (0, 1, 3, 4)]
+    core = [t["faq"][i] for i in (0, 1, 3, 4)] if len(t["faq"]) > 4 else t["faq"][:4]
     faq = (v["faq"] + core) if v else t["faq"]
     sizes = [x for x in TD["variants"] if x["parent"] == t["slug"] and x["slug"] != slug]
-    pills = "".join(f'<li><a href="/tools/{x["slug"]}">Compress to {e(x["h1"].split(" to ")[-1].rstrip("."))}</a></li>' for x in sizes)
+    pills = "".join(f'<li><a href="/tools/{x["slug"]}">{e(x["pill"])}</a></li>' for x in sizes)
     if v:
         pills = f'<li><a href="/tools/{t["slug"]}">All settings: {e(t["name"])}</a></li>' + pills
     soon = ", ".join(e(x["name"]) for x in SOON)
-    body = (v["body"] + f'<p>Need a different size? Use the settings above, or see the <a href="/tools/{t["slug"]}">full {e(t["name"])}</a>.</p>') if v else t["guide"]
+    body = (v["body"] + f'<p>Need different settings? Use the options above, or see the <a href="/tools/{t["slug"]}">full {e(t["name"])}</a>.</p>') if v else t["guide"]
     head = (f'<section class="tw" style="padding-top:104px"><p class="crumb"><a href="/">Home</a> / <a href="/tools/">Free tools</a> / {e(t["name"])}</p>'
-            f'<div class="mono r1" style="font-size:13px;letter-spacing:.12em;color:{t["color"]};margin-bottom:14px">// FREE TOOL · {t["cat"].upper()}</div>'
+            f'<div class="mono r1" style="font-size:13px;letter-spacing:.12em;color:var(--a1);margin-bottom:14px">// FREE TOOL · {t["cat"].upper()}</div>'
             f'<h1 class="hd r2" style="margin:0 0 16px;font-weight:700;font-size:clamp(30px,4.6vw,56px);line-height:1.06;text-wrap:balance">{e(h1)}</h1>'
             f'<p class="r3" style="margin:0 0 20px;max-width:720px;font-size:clamp(16px,1.7vw,19px);line-height:1.7;color:#C5D2EC">{e(intro)}</p>{TRUST}</section>')
     main = (f'<section class="tw" style="padding-top:26px">{ui}</section>'
             f'<section class="tw tw-sec"><h2 class="hd">How it works</h2><ol class="how">{steps}</ol></section>'
             f'<section class="tw tw-sec"><div class="guide">{body}</div></section>'
             f'<section class="tw tw-sec"><h2 class="hd">Questions</h2><div style="max-width:860px">{faq_block(faq)}</div></section>'
-            f'<section class="tw tw-sec"><h2 class="hd">More sizes and tools</h2><ul class="pills">{pills}<li><a href="/tools/">All free tools</a></li></ul>'
+            f'<section class="tw tw-sec"><h2 class="hd">More options and tools</h2><ul class="pills">{pills}<li><a href="/tools/">All free tools</a></li></ul>'
             f'<p style="margin:18px 0 0;color:#93A4C7;font-size:15px">Coming soon: {soon}.</p>'
             f'<div class="xcta"><p><b>Download videos too?</b> AS Fetchly for Windows saves YouTube and TikTok videos, playlists and profiles up to 4K.</p><a class="b3d" href="/fetchly" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;padding:14px 26px;border-radius:14px">See AS Fetchly</a></div></section>'
             f'<div style="height:90px"></div>')
@@ -338,7 +374,7 @@ def tool_page(t, v=None):
               {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Free tools", "item": SITE + "/tools/"},
               {"@type": "ListItem", "position": 3, "name": t["name"] if not v else v["h1"].rstrip("."), "item": SITE + path}]}]
-    w(path, page(path, title, desc, head + main, "/tools/", ld, css=TOOL_CSS, js=["/js/zip.js", "/js/img-engine.js", "/js/tool-image.js"]))
+    w(path, page(path, title, desc, head + main, "/tools/", ld, css=TOOL_CSS, js=t["scripts"] + ["/js/fx.js"]))
     tool_urls.append(path)
 
 for t in LIVE:

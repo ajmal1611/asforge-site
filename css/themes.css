@@ -1,0 +1,38 @@
+/* AS Forge themes. Seven palettes (from your colour sheets). Every colour on the site is a variable.
+   To add a theme: copy a block below, change the values, and add it to the list in js/theme.js.
+   Base roles: bg0 page, pn panels, a1..a5 accents, cta2 button end, on text-on-button, tx main text. */
+:root{--ok:#3DFFB0;
+  color-scheme:dark;
+  /* default: Nebula (violet) */
+  --bg0:#0B0720; --pn:#1B0F42; --a1:#D1B8FF; --a2:#9D71E8; --a3:#FF69B4; --a4:#B58CFF; --a5:#FFE4D8; --cta2:#FF69B4; --on:#0B0720; --tx:#F2E9FF; --hi:#FFFFFF;
+  /* derived: do not edit */
+  --a1l:color-mix(in srgb,var(--a1) 60%,var(--hi));
+  --a2l:color-mix(in srgb,var(--a2) 60%,var(--hi));
+  --a3l:color-mix(in srgb,var(--a3) 60%,var(--hi));
+  --a4l:color-mix(in srgb,var(--a4) 60%,var(--hi));
+  --a5l:color-mix(in srgb,var(--a5) 60%,var(--hi));
+  --tx2:color-mix(in srgb,var(--tx) 88%,var(--bg0));
+  --tx3:color-mix(in srgb,var(--tx) 74%,var(--bg0));
+  --mu:color-mix(in srgb,var(--tx) 60%,var(--bg0));
+  --mu2:color-mix(in srgb,var(--tx) 50%,var(--bg0));
+  --ln:color-mix(in srgb,var(--a1) 70%,var(--tx));
+  --ln2:color-mix(in srgb,var(--a1) 55%,var(--tx));
+  --bg1:color-mix(in srgb,var(--bg0) 82%,var(--pn));
+  --bg2:var(--pn);
+  --pn2:color-mix(in srgb,var(--pn) 78%,var(--a3));
+  --cta2s:color-mix(in srgb,var(--cta2) 55%,#000);
+  --a1s:color-mix(in srgb,var(--a1) 50%,#000);
+}
+/* Aqua (teal) */
+:root[data-theme=aqua]{--bg0:#05161A;--pn:#072E33;--a1:#4FD8DE;--a2:#0F969C;--a3:#6DA5C0;--a4:#FF69B4;--a5:#B9F2F4;--cta2:#0F969C;--on:#05161A;--tx:#E4F8FA}
+/* Emerald (green) */
+:root[data-theme=emerald]{--bg0:#051F20;--pn:#0F3A31;--a1:#6FE3B8;--a2:#8EB69B;--a3:#DAF1DE;--a4:#FFE4D8;--a5:#DAF1DE;--cta2:#2F9C79;--on:#051F20;--tx:#E9FAEF}
+/* Rose (magenta) */
+:root[data-theme=rose]{--bg0:#26000F;--pn:#4A0A28;--a1:#FF69B4;--a2:#E0457F;--a3:#FFE4D8;--a4:#FF8FB8;--a5:#FFE4D8;--cta2:#C21A5D;--on:#26000F;--tx:#FFF0EA}
+/* Slate (steel blue) */
+:root[data-theme=slate]{--bg0:#06141B;--pn:#11212D;--a1:#9BA8AB;--a2:#6DA5C0;--a3:#CCD0CF;--a4:#8AA6BA;--a5:#CCD0CF;--cta2:#4A5C6A;--on:#06141B;--tx:#E6ECEE}
+/* Mono (black and white) */
+:root[data-theme=mono]{--bg0:#0B0B0B;--pn:#1A1A1A;--a1:#FFFFFF;--a2:#D9D9D9;--a3:#A8A8A8;--a4:#8A8A8A;--a5:#FFFFFF;--cta2:#6B6B6B;--on:#0B0B0B;--tx:#FFFFFF}
+/* Pastel (light theme) */
+:root[data-theme=pastel]{color-scheme:light;--ok:#1B7F55;--bg0:#F1F7F7;--pn:#FFFFFF;--a1:#2F7F86;--a2:#5D6B6B;--a3:#D9738A;--a4:#8A6F6F;--a5:#F7CBCA;--cta2:#E8909F;--on:#243030;--tx:#1F2B2B;--hi:#0F1A1A;
+  --bg1:#E4EFEF;--pn2:#F8E6E6}

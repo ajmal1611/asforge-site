@@ -338,5 +338,80 @@
     }).then(function (out) { if (bmp && bmp.close) bmp.close(); return out; }, function (e) { if (bmp && bmp.close) bmp.close(); throw e; });
   }
 
-  root.ASImg = { compress: compress, supports: supports };
+  /* ---------- resize / convert ---------- */
+  function hexOk(c) { return /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#ffffff'; }
+  function resize(file, o, say, onThumb) {
+    say = say || function () {};
+    var inType = file.type || '', bmp, W, H;
+    say('Reading image…');
+    return decode(file).then(function (b) {
+      bmp = b; W = b.width; H = b.height;
+      if (onThumb) return thumb(bmp, 160).then(function (t) { onThumb(t); });
+    }).then(function () {
+      return supports('image/webp');
+    }).then(function (canWebp) {
+      var fmt = o.format || 'auto', mime;
+      if (fmt === 'jpeg') mime = 'image/jpeg';
+      else if (fmt === 'png') mime = 'image/png';
+      else if (fmt === 'webp') mime = canWebp ? 'image/webp' : 'image/jpeg';
+      else if (inType === 'image/png') mime = 'image/png';
+      else if (inType === 'image/webp' && canWebp) mime = 'image/webp';
+      else mime = (inType === 'image/jpeg' || !detectAlpha(bmp)) ? 'image/jpeg' : 'image/png';
+      var note = fmt === 'webp' && !canWebp ? 'This browser cannot save WebP, so JPG was used.' : '';
+      var tw, th, fit = o.fit || 'inside', bg = hexOk(o.bg);
+      if (o.mode === 'percent') {
+        var p = Math.max(1, Math.min(400, +o.percent || 100)) / 100; tw = Math.max(1, Math.round(W * p)); th = Math.max(1, Math.round(H * p)); fit = 'stretch';
+      } else {
+        var w = Math.round(+o.w || 0), h = Math.round(+o.h || 0);
+        if (!w && !h) { tw = W; th = H; fit = 'stretch'; }
+        else if (w && !h) { tw = w; th = Math.max(1, Math.round(H * w / W)); fit = 'stretch'; }
+        else if (!w && h) { th = h; tw = Math.max(1, Math.round(W * h / H)); fit = 'stretch'; }
+        else { tw = w; th = h; }
+      }
+      if (tw > 12000 || th > 12000 || tw * th > 100e6) throw new Error('TOOBIG');
+      var sc, canvas;
+      if (fit === 'inside') {
+        sc = Math.min(tw / W, th / H); tw = Math.max(1, Math.round(W * sc)); th = Math.max(1, Math.round(H * sc));
+        canvas = render(bmp, tw, th, mime === 'image/jpeg');
+        if (mime === 'image/jpeg') { /* render() already filled white */ }
+      } else if (fit === 'stretch') {
+        canvas = render(bmp, tw, th, mime === 'image/jpeg');
+      } else {
+        sc = fit === 'cover' ? Math.max(tw / W, th / H) : Math.min(tw / W, th / H);
+        var sw = Math.max(1, Math.round(W * sc)), sh = Math.max(1, Math.round(H * sc));
+        var scaled = render(bmp, sw, sh, false);
+        canvas = makeCanvas(tw, th); var ctx = canvas.getContext('2d');
+        if (fit === 'pad' || mime === 'image/jpeg') { ctx.fillStyle = bg; ctx.fillRect(0, 0, tw, th); }
+        ctx.drawImage(scaled, Math.round((tw - sw) / 2), Math.round((th - sh) / 2));
+      }
+      if (canvas.width > W || canvas.height > H) note = note || 'Enlarged: a picture can look softer when it is made bigger.';
+      var q = Math.min(0.98, Math.max(0.3, +o.quality || 0.85));
+      return toBlob(canvas, mime, q).then(function (blob) {
+        var ext = EXT[mime] || 'jpg', oext = (String(file.name).split('.').pop() || '').toLowerCase().replace('jpeg', 'jpg');
+        var same = canvas.width === W && canvas.height === H;
+        var name = baseName(file.name) + (same ? (ext === oext ? '-copy' : '') : '-' + canvas.width + 'x' + canvas.height) + '.' + ext;
+        return { blob: blob, name: name, meta: { inW: W, inH: H, outW: canvas.width, outH: canvas.height, inSize: file.size, outSize: blob.size, mime: mime, kept: false, fits: true, note: note, colors: 0, q: q, psnr: null } };
+      });
+    }).then(function (out) { if (bmp && bmp.close) bmp.close(); return out; }, function (e) { if (bmp && bmp.close) bmp.close(); throw e; });
+  }
+
+  /* ---------- prepare one picture for a PDF page ---------- */
+  function pdfprep(file, o, say, onThumb) {
+    var bmp;
+    return decode(file).then(function (b) {
+      bmp = b; if (onThumb) return thumb(bmp, 120).then(function (t) { onThumb(t); });
+    }).then(function () {
+      var W = bmp.width, H = bmp.height, s = Math.min(1, (o.maxDim || 2480) / Math.max(W, H));
+      var w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+      return toBlob(render(bmp, w, h, true), 'image/jpeg', o.quality || 0.85).then(function (b) {
+        return { blob: b, name: file.name, meta: { w: w, h: h, inW: W, inH: H, inSize: file.size, outSize: b.size } };
+      });
+    }).then(function (out) { if (bmp && bmp.close) bmp.close(); return out; }, function (e) { if (bmp && bmp.close) bmp.close(); throw e; });
+  }
+
+  function run(kind, file, o, say, onThumb) {
+    return (kind === 'resize' ? resize : kind === 'pdfprep' ? pdfprep : compress)(file, o, say, onThumb);
+  }
+
+  root.ASImg = { compress: compress, resize: resize, pdfprep: pdfprep, run: run, supports: supports };
 })(typeof self !== 'undefined' ? self : this);
