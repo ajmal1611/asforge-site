@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """AS Forge site generator (optional). Rebuilds the HTML pages from shared pieces.
 You can also edit the .html files directly; this script is only for convenience.
-Run:  python tools/build.py   (from the site folder)
+Run:  python _build/build.py   (from the site folder)
 """
 import re, os, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.environ.get("NEXUS_SRC") or os.path.join(ROOT, "tools", "design-source.dc.html")
+SRC = os.environ.get("NEXUS_SRC") or os.path.join(ROOT, "_build", "design-source.dc.html")
 S = open(SRC, encoding="utf-8").read()
 SITE = "https://asforge.app"
 
@@ -32,7 +32,7 @@ def fix(h):
     h = h.replace('<a class="b3d" href="#download" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;font-size:18px;padding:18px 40px', '<a class="b3d" data-dl href="https://drive.google.com/uc?export=download&id=1Zin_GlSMAL0MabE-aLyw9UVgbLyjiVEy" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;font-size:18px;padding:18px 40px')
     return h
 
-NAV = [("/fetchly", "AS Fetchly"), ("/projects", "Projects"), ("/news", "News"), ("/about", "About"), ("/faq", "FAQ"), ("/contact", "Contact")]
+NAV = [("/fetchly", "AS Fetchly"), ("/tools/", "Free Tools"), ("/projects", "Projects"), ("/news", "News"), ("/about", "About"), ("/faq", "FAQ"), ("/contact", "Contact")]
 
 def header(cur):
     links = "".join('<a href="%s"%s>%s</a>' % (u, ' aria-current="page" class="cur"' if u == cur else "", t) for u, t in NAV)
@@ -49,6 +49,7 @@ def footer():
 <div style="flex:1 1 280px;min-width:0"><div class="hd" style="font-weight:700;font-size:22px;margin-bottom:10px">AS Forge</div><p style="margin:0;font-size:14.5px;line-height:1.7;color:#93A4C7;max-width:340px">A software company building fast, secure tools. First product: AS Fetchly.</p></div>
 <nav class="fnav" aria-label="Footer" style="display:flex;flex-wrap:wrap;gap:36px 56px;font-size:14.5px">
 <div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">Company</b><a href="/about">About</a><a href="/projects">Projects</a><a href="/news">News</a><a href="/contact">Contact</a></div>
+<div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">Free Tools</b><a href="/tools/">All tools</a><a href="/tools/compress-image">Image Compressor</a><a href="/tools/compress-image-to-100kb">Image to 100 KB</a></div>
 <div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">AS Fetchly</b><a href="/fetchly">Overview</a><a href="/fetchly#download">Download</a><a href="/faq">FAQ</a></div>
 <div style="display:flex;flex-direction:column;gap:10px"><b style="color:#E6F0FF">Legal</b><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
 </nav></div>
@@ -70,8 +71,10 @@ def block(inner, amb=""):
 def prose(inner):
     return f'<section style="position:relative;z-index:2;padding:20px clamp(20px,5vw,72px) 110px;max-width:900px;margin:0 auto;width:100%;box-sizing:border-box"><div class="prose">{inner}</div></section>'
 
-def page(path, title, desc, content, cur, ld=None, noindex=False):
+def page(path, title, desc, content, cur, ld=None, noindex=False, css=(), js=()):
     url = SITE + (path if path != "/" else "/")
+    css_links = "".join('<link rel="stylesheet" href="%s">\n' % c for c in css)
+    js_tags = "".join('<script src="%s" defer></script>\n' % j for j in js)
     ldh = "".join('<script type="application/ld+json">%s</script>\n' % json.dumps(x, ensure_ascii=False) for x in (ld or []))
     robots = '<meta name="robots" content="noindex">' if noindex else ""
     return f'''<!doctype html>
@@ -96,7 +99,7 @@ def page(path, title, desc, content, cur, ld=None, noindex=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/css/site.css">
-{ldh}</head>
+{css_links}{ldh}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="site">
@@ -108,12 +111,14 @@ def page(path, title, desc, content, cur, ld=None, noindex=False):
 {footer()}
 </div>
 <script src="/js/site.js" defer></script>
-</body>
+{js_tags}</body>
 </html>
 '''
 
 def w(path, html):
     fn = os.path.join(ROOT, path.lstrip("/") if path != "/" else "index.html")
+    if path.endswith("/") and path != "/":
+        fn = os.path.join(ROOT, path.strip("/"), "index.html")
     if not fn.endswith(".html"):
         fn += ".html"
     os.makedirs(os.path.dirname(fn), exist_ok=True)
@@ -128,13 +133,41 @@ APP = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name":
        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free plan available, Pro on request"}}
 
 # ---------- cross-page CSS ----------
-extra_css = open(os.path.join(ROOT, "tools", "extra.css"), encoding="utf-8").read()
+extra_css = open(os.path.join(ROOT, "_build", "extra.css"), encoding="utf-8").read()
 open(os.path.join(ROOT, "css", "site.css"), "w", encoding="utf-8").write(css.strip() + "\n" + extra_css)
 
+# ---------- TOOLS: registry + helpers (reads _build/tools.json) ----------
+import html as _html
+TD = json.load(open(os.path.join(ROOT, "_build", "tools.json"), encoding="utf-8"))
+TOOLS = {t["slug"]: t for t in TD["tools"]}
+ICONS = {
+    "image": '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 18l5-5 4 3 3-3 4 4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    "pdf": '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h8l5 5v13H6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke="currentColor" stroke-width="2"/></svg>',
+    "video": '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M17 10l4-2v8l-4-2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+}
+SEARCH_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#19E8FF" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="#19E8FF" stroke-width="2" stroke-linecap="round"/></svg>'
+e = _html.escape
+
+def tool_card(t):
+    live = t["status"] == "live"
+    badge = '<span class="badge live">LIVE</span>' if live else '<span class="badge soon">COMING SOON</span>'
+    inner = f'<div class="ic">{ICONS[t["cat"]]}</div><h3>{e(t["name"])}</h3><p>{e(t["short"])}</p><div class="tg">{badge}<span>{"Open tool &rarr;" if live else ""}</span></div>'
+    st = f'--c:{t["color"]}'
+    if live:
+        return f'<a class="tcard panel" data-slug="{t["slug"]}" href="/tools/{t["slug"]}" style="{st}">{inner}</a>'
+    return f'<div class="tcard soon" data-slug="{t["slug"]}" style="{st}">{inner}</div>'
+
+def tools_strip():
+    cards = "".join(tool_card(t) for t in TD["tools"] if t["status"] == "live")
+    soon = "".join(tool_card(t) for t in TD["tools"] if t["status"] != "live")
+    return block('<div class="mono" style="font-size:13px;letter-spacing:.12em;color:#19E8FF;margin-bottom:16px">// FREE TOOLS</div><h2 class="hd" style="margin:0 0 16px;font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.06">Free tools that never see your files.</h2><p style="margin:0 0 34px;max-width:720px;font-size:18px;line-height:1.7;color:#C5D2EC">Shrink pictures to an exact size, and soon PDFs, videos and more. Everything runs on your own device: no signup, no upload, no watermark.</p><div class="tgrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">' + cards + soon + '</div><div style="margin-top:30px"><a class="b3d" href="/tools/" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;padding:15px 28px;border-radius:14px">Browse all free tools</a></div>', "radial-gradient(800px 380px at 80% 40%,rgba(25,232,255,.14),transparent 70%)")
+
+TOOL_CSS = ["/css/tools.css"]
+
 # ---------- HOME ----------
-home = fix(hero + sec("download") + sec("about") + sec("lab") + sec("mech") + sec("specs") + sec("live") + sec("plans") + cta)
+home = fix(hero + sec("download") + sec("about") + sec("lab") + sec("mech") + sec("specs") + sec("live") + sec("plans")) + tools_strip() + fix(cta)
 home = home.replace('href="#about">About AS Forge', 'href="/about">About AS Forge')
-w("/", page("/", "AS Forge | Fast, secure software from the future", "AS Forge builds fast, secure desktop software. Our first product, AS Fetchly, downloads YouTube and TikTok videos, playlists and profiles up to 4K.", home, "/", [ORG, APP]))
+w("/", page("/", "AS Forge | Fast, secure software from the future", "AS Forge builds fast, secure desktop software. Our first product, AS Fetchly, downloads YouTube and TikTok videos, playlists and profiles up to 4K.", home, "/", [ORG, APP], css=TOOL_CSS))
 
 # ---------- FETCHLY ----------
 steps = [("Download the installer", "Use the Download button. It is one setup file."),
@@ -153,6 +186,7 @@ w("/fetchly", page("/fetchly", "AS Fetchly | YouTube and TikTok downloader for W
 
 # ---------- PROJECTS ----------
 road = [("NOW", "#FFC53D", "AS Fetchly", "Live and improving. New versions replace the old one automatically."),
+        ("NOW", "#3DFFB0", "Free Web Tools", "Private tools that run in your browser. Live: Image Compressor. Next: PDF, video compressor, AI upscaler, video templates."),
         ("NOW", "#19E8FF", "SentinelAI", "Research and build: adaptive red teaming and self-improving guardrails for an IT support assistant."),
         ("NEXT", "#FF3DCB", "Security Toolkit", "A practical cybersecurity tool. Name and details will be announced."),
         ("LATER", "#7B61FF", "More tools", "One careful product at a time, built on what we learn.")]
@@ -199,14 +233,14 @@ w("/contact", page("/contact", "Contact | AS Forge", "Contact AS Forge for AS Fe
 priv = '''<h2>Summary</h2><p>AS Forge keeps data collection to a minimum. This website has no accounts, no advertising and no tracking cookies. AS Fetchly runs on your own computer.</p>
 <h2>This website</h2><p>Our hosting provider (Cloudflare) may process technical data such as IP address and browser type to deliver the site and protect it from attacks. We do not use this data for advertising. If you open our WhatsApp or email links, that service handles your message under its own policy.</p>
 <h2>AS Fetchly</h2><ul><li>Downloads, links and settings stay on your computer.</li><li>For Pro licences we process your licence key, a device identifier and a computer name so that we can check the licence and the device limit.</li><li>We do not sell personal data.</li></ul>
-<h2>Fonts</h2><p>This site loads fonts from Google Fonts, which may receive your IP address when fonts are requested.</p>
+<h2>Free web tools</h2><p>Our free online tools (for example the Image Compressor) process your files inside your own browser. Your files are not uploaded to AS Forge or to any other server.</p><h2>Fonts</h2><p>This site loads fonts from Google Fonts, which may receive your IP address when fonts are requested.</p>
 <h2>Your choices</h2><p>Contact us to ask what we hold about you or to have a licence record removed. Contact details are on the <a href="/contact">Contact page</a>.</p>
 <h2>Changes</h2><p>We will update this page if our practices change. Last updated: 17 November 2026.</p>'''
 terms = '''<h2>Using AS Fetchly</h2><p>By installing or using AS Fetchly you agree to these terms. If you do not agree, please do not use the software.</p>
 <h2>Lawful use</h2><p>Use AS Fetchly only for content you own or have permission to save, and follow the terms of the platform the content comes from. You are responsible for how you use the software. AS Forge does not encourage copyright infringement.</p>
 <h2>Licences</h2><ul><li>The free plan may be used without a key within its limits.</li><li>A Pro licence is personal, limited to the number of devices stated when you buy, and must not be shared or resold.</li><li>We may revoke a licence that is shared, resold or obtained by fraud.</li></ul>
 <h2>Payments and refunds</h2><p>Payments are made directly to AS Forge through the methods we list. Refund requests are considered case by case if the software does not work as described and we cannot fix the problem.</p>
-<h2>No affiliation</h2><p>AS Fetchly is an independent product. It is not affiliated with, endorsed by or sponsored by YouTube, Google or TikTok. Names belong to their owners.</p>
+<h2>Free web tools</h2><p>The free online tools on this website are provided as they are, free of charge. Keep a copy of your original files, because we cannot recover a file you replace. Only use files you have the right to process.</p><h2>No affiliation</h2><p>AS Fetchly is an independent product. It is not affiliated with, endorsed by or sponsored by YouTube, Google or TikTok. Names belong to their owners.</p>
 <h2>Warranty and liability</h2><p>The software is provided “as is”. To the extent allowed by law, AS Forge is not liable for indirect or consequential loss arising from its use.</p>
 <h2>Changes</h2><p>We may update these terms. Continued use means you accept the updated terms. Last updated: 17 November 2026.</p>'''
 w("/privacy", page("/privacy", "Privacy Policy | AS Forge", "How AS Forge and AS Fetchly handle data. Minimal collection, no tracking cookies, no data sales.", pagehead("LEGAL", "#19E8FF", "Privacy Policy", "") + prose(priv), "/privacy", [ORG]))
@@ -216,9 +250,9 @@ w("/terms", page("/terms", "Terms of Use | AS Forge", "Terms for using the AS Fo
 w("/404", page("/404", "Page not found | AS Forge", "This page could not be found.", pagehead("404", "#FF3DCB", "Lost in space.", "That page does not exist. Let's get you back.", '<a class="b3d" href="/" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;padding:16px 30px;border-radius:14px">Back to home</a>'), "", [], noindex=True))
 
 
-# ---------- NEWS (reads tools/posts.json) ----------
+# ---------- NEWS (reads _build/posts.json) ----------
 import datetime
-posts = sorted(json.load(open(os.path.join(ROOT, "tools", "posts.json"), encoding="utf-8")), key=lambda x: x["date"], reverse=True)
+posts = sorted(json.load(open(os.path.join(ROOT, "_build", "posts.json"), encoding="utf-8")), key=lambda x: x["date"], reverse=True)
 def nice(d):
     return datetime.date.fromisoformat(d).strftime("%d %B %Y")
 cards = "".join(f'<a class="panel" href="/news/{x["slug"]}" style="display:block;border-radius:20px;border:1px solid rgba(25,232,255,.4);background:rgba(7,14,30,.9);padding:30px 28px;color:inherit"><div class="mono" style="font-size:12px;letter-spacing:.1em;color:#19E8FF;margin-bottom:14px">{x["tag"].upper()} \u00b7 {nice(x["date"])}</div><h2 class="hd" style="margin:0 0 12px;font-weight:600;font-size:24px;line-height:1.25">{x["title"]}</h2><p style="margin:0;color:#A9BBDD;line-height:1.7">{x["summary"]}</p></a>' for x in posts)
@@ -229,7 +263,91 @@ for x in posts:
     ld = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": x["title"], "datePublished": x["date"], "author": {"@type": "Organization", "name": "AS Forge"}, "publisher": {"@type": "Organization", "name": "AS Forge"}, "description": x["summary"], "mainEntityOfPage": url}
     w(f"/news/{x['slug']}", page(f"/news/{x['slug']}", x["title"] + " | AS Forge", x["summary"], pagehead(x["tag"].upper() + " \u00b7 " + nice(x["date"]), "#19E8FF", x["title"], "") + prose(x["body"] + share), "/news", [ORG, ld]))
 
+# ---------- TOOLS: hub + tool pages ----------
+TOOL_UI = open(os.path.join(ROOT, "_build", "tool-image.html"), encoding="utf-8").read()
+TRUST = '<ul class="trust"><li>Runs on your device</li><li>No signup</li><li>No watermark</li><li>Works on phones</li></ul>'
+WA_LINK = "https://wa.me/923211478590"
+LIVE = [t for t in TD["tools"] if t["status"] == "live"]
+SOON = [t for t in TD["tools"] if t["status"] != "live"]
+
+def faq_block(faq):
+    return "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
+
+def gradtext(s):
+    return f'<span class="g" style="background-image:linear-gradient(90deg,#19E8FF,#7B61FF,#FF3DCB,#FF8A3D,#FFC53D,#19E8FF);-webkit-background-clip:text;background-clip:text;color:transparent">{s}</span>'
+
+# ----- hub -----
+cat_btns = '<button type="button" class="cat" data-cat="all" aria-pressed="true">All</button>' + "".join(
+    f'<button type="button" class="cat" data-cat="{c["id"]}" aria-pressed="false">{e(c["name"])}</button>' for c in TD["cats"])
+hub_extra = (f'<div class="hs" role="search">{SEARCH_ICON}<input id="ts" type="search" placeholder="What do you need? Try &quot;reduce photo size&quot;" autocomplete="off" aria-label="Search tools"><kbd>/</kbd></div>'
+             f'<div class="cats" role="group" aria-label="Filter by type">{cat_btns}</div>')
+hub_head = pagehead("FREE TOOLS", "#19E8FF", "Free tools that never see your files.",
+                    "Shrink, convert and improve pictures, PDFs and videos. Everything runs on your own device: no signup, no upload, no watermark. Search for what you need.", hub_extra)
+hub_index = json.dumps([{k: t.get(k) for k in ("slug", "name", "cat", "short", "keywords", "status")} for t in TD["tools"]], ensure_ascii=False).replace("</", "<\\/")
+why = '<div class="how" style="margin-top:6px"><li><b>Private by design</b><span>Your files are processed inside your browser. They are never uploaded to a server, so there is nothing to leak.</span></li><li><b>Fast and free</b><span>No queues, no signup and no daily limits. Open a tool and start.</span></li><li><b>Made for phones too</b><span>Big buttons, clear steps and light pages. Works on a phone as well as a computer.</span></li></div>'.replace('<div class="how"', '<ol class="how"').replace("</li></div>", "</li></ol>")
+hub_body = (f'<section class="tw tw-sec" style="padding-top:0"><div class="tgrid" id="tgrid">{"".join(tool_card(t) for t in LIVE + SOON)}</div>'
+            f'<div class="none" id="tnone">No tool matches &ldquo;<span id="tq"></span>&rdquo; yet. <a data-wa href="{WA_LINK}">Tell us what you need on WhatsApp</a> and we may build it next.</div></section>'
+            f'<section class="tw tw-sec"><h2 class="hd">Why use AS Forge tools</h2>{why}</section>'
+            f'<section class="tw tw-sec" style="padding-bottom:90px">{TRUST}</section>'
+            f'<script type="application/json" id="tools-data">{hub_index}</script>')
+hub_ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Free online tools | AS Forge", "url": SITE + "/tools/",
+                "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/tools/{t['slug']}", "name": t["name"]} for i, t in enumerate(LIVE)]}}]
+w("/tools/", page("/tools/", "Free Online Tools: Compress Images and More | AS Forge",
+                  "Free, private online tools from AS Forge: compress images to an exact size, with PDF, video and AI tools coming. No signup, no upload.",
+                  hub_head + hub_body, "/tools/", hub_ld, css=TOOL_CSS, js=["/js/tools-hub.js"]))
+tool_urls = ["/tools/"]
+
+# ----- tool pages and size pages -----
+def tool_page(t, v=None):
+    slug = v["slug"] if v else t["slug"]
+    path = "/tools/" + slug
+    h1 = v["h1"] if v else t["h1"]
+    intro = v["intro"] if v else t["intro"]
+    title = v["title"] if v else t["title"]
+    desc = v["desc"] if v else t["desc"]
+    preset = {"mode": "target", "kb": v["kb"]} if v else {}
+    ui = TOOL_UI.replace("__PRESET__", json.dumps(preset))
+    steps = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in t["steps"])
+    core = [t["faq"][i] for i in (0, 1, 3, 4)]
+    faq = (v["faq"] + core) if v else t["faq"]
+    sizes = [x for x in TD["variants"] if x["parent"] == t["slug"] and x["slug"] != slug]
+    pills = "".join(f'<li><a href="/tools/{x["slug"]}">Compress to {e(x["h1"].split(" to ")[-1].rstrip("."))}</a></li>' for x in sizes)
+    if v:
+        pills = f'<li><a href="/tools/{t["slug"]}">All settings: {e(t["name"])}</a></li>' + pills
+    soon = ", ".join(e(x["name"]) for x in SOON)
+    body = (v["body"] + f'<p>Need a different size? Use the settings above, or see the <a href="/tools/{t["slug"]}">full {e(t["name"])}</a>.</p>') if v else t["guide"]
+    head = (f'<section class="tw" style="padding-top:104px"><p class="crumb"><a href="/">Home</a> / <a href="/tools/">Free tools</a> / {e(t["name"])}</p>'
+            f'<div class="mono r1" style="font-size:13px;letter-spacing:.12em;color:{t["color"]};margin-bottom:14px">// FREE TOOL · {t["cat"].upper()}</div>'
+            f'<h1 class="hd r2" style="margin:0 0 16px;font-weight:700;font-size:clamp(30px,4.6vw,56px);line-height:1.06;text-wrap:balance">{e(h1)}</h1>'
+            f'<p class="r3" style="margin:0 0 20px;max-width:720px;font-size:clamp(16px,1.7vw,19px);line-height:1.7;color:#C5D2EC">{e(intro)}</p>{TRUST}</section>')
+    main = (f'<section class="tw" style="padding-top:26px">{ui}</section>'
+            f'<section class="tw tw-sec"><h2 class="hd">How it works</h2><ol class="how">{steps}</ol></section>'
+            f'<section class="tw tw-sec"><div class="guide">{body}</div></section>'
+            f'<section class="tw tw-sec"><h2 class="hd">Questions</h2><div style="max-width:860px">{faq_block(faq)}</div></section>'
+            f'<section class="tw tw-sec"><h2 class="hd">More sizes and tools</h2><ul class="pills">{pills}<li><a href="/tools/">All free tools</a></li></ul>'
+            f'<p style="margin:18px 0 0;color:#93A4C7;font-size:15px">Coming soon: {soon}.</p>'
+            f'<div class="xcta"><p><b>Download videos too?</b> AS Fetchly for Windows saves YouTube and TikTok videos, playlists and profiles up to 4K.</p><a class="b3d" href="/fetchly" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;padding:14px 26px;border-radius:14px">See AS Fetchly</a></div></section>'
+            f'<div style="height:90px"></div>')
+    ld = [ORG,
+          {"@context": "https://schema.org", "@type": "WebApplication", "name": (v["h1"].rstrip(".") if v else t["name"]), "url": SITE + path,
+           "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript",
+           "isAccessibleForFree": True, "publisher": {"@type": "Organization", "name": "AS Forge"}, "description": desc,
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}},
+          {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+              {"@type": "ListItem", "position": 2, "name": "Free tools", "item": SITE + "/tools/"},
+              {"@type": "ListItem", "position": 3, "name": t["name"] if not v else v["h1"].rstrip("."), "item": SITE + path}]}]
+    w(path, page(path, title, desc, head + main, "/tools/", ld, css=TOOL_CSS, js=["/js/zip.js", "/js/img-engine.js", "/js/tool-image.js"]))
+    tool_urls.append(path)
+
+for t in LIVE:
+    tool_page(t)
+    for v in TD["variants"]:
+        if v["parent"] == t["slug"]:
+            tool_page(t, v)
+
 # ---------- sitemap ----------
-urls = ["/", "/fetchly", "/projects", "/news", "/about", "/faq", "/contact", "/privacy", "/terms"] + ["/news/" + x["slug"] for x in posts]
+urls = ["/", "/fetchly", "/projects", "/news", "/about", "/faq", "/contact", "/privacy", "/terms"] + tool_urls + ["/news/" + x["slug"] for x in posts]
 open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 print("built", len(urls) + 1, "pages")

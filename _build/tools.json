@@ -1,0 +1,103 @@
+{
+  "cats": [
+    {"id": "image", "name": "Image"},
+    {"id": "pdf", "name": "PDF and documents"},
+    {"id": "video", "name": "Video"}
+  ],
+  "tools": [
+    {
+      "slug": "compress-image",
+      "name": "Image Compressor",
+      "cat": "image",
+      "color": "#19E8FF",
+      "status": "live",
+      "short": "Shrink photos to an exact size like 100 KB. Private, works on phone and computer.",
+      "keywords": ["reduce image size", "reduce photo size", "shrink photo", "make image smaller", "compress jpg", "compress jpeg", "compress png", "compress webp", "photo size reducer", "image optimizer", "resize to kb", "compress to 100kb", "compress to 50kb", "compress to 20kb", "image under 200kb", "picture size reducer", "photo for form upload", "batch image compressor", "bulk compress images"],
+      "title": "Image Compressor: Reduce Photo Size Online, Free | AS Forge",
+      "desc": "Compress JPG, PNG and WebP photos to an exact size like 100 KB. Free, no signup, no upload: everything runs privately in your browser, on phone or computer.",
+      "h1": "Make any picture smaller. Exactly as small as you need.",
+      "intro": "Choose a size such as 50 KB or 200 KB and we find the sharpest picture that fits. Your pictures are never uploaded. Everything happens on your own phone or computer.",
+      "steps": [
+        ["Add your pictures", "Drop them in, tap to choose, or paste. You can add many at once."],
+        ["Pick a size", "Tap 100 KB, 1 MB or type your own. Or switch to Quality mode for a simple slider."],
+        ["Download", "Compare before and after, then save one picture or all of them as a ZIP."]
+      ],
+      "faq": [
+        ["Are my pictures uploaded anywhere?", "No. The compression runs inside your browser, on your own device. Your pictures are never sent to AS Forge or to anyone else. You can check this yourself: open the page, switch off your internet, and the tool still works."],
+        ["Is it really free?", "Yes. No signup, no watermark and no daily limit. We keep it free so more people find AS Forge."],
+        ["What does target size mean?", "You tell us the largest file size you can use, for example 100 KB, and the tool searches for the best quality that stays under it. If needed it also reduces the picture dimensions a little. We count 1 KB as 1000 bytes, so the result stays under the limit even on systems that count 1024."],
+        ["Will the quality get worse?", "Every compression removes some detail, but the tool picks the highest quality that fits your size. Each result shows a quality rating, and the Compare button lets you slide between before and after."],
+        ["Why did my PNG become a JPG?", "A photo saved as PNG is very large and often cannot reach a small size, so in Automatic mode we switch it to JPG, or to WebP when it has transparent areas. If you want to stay with PNG, choose PNG in Save as. The tool then reduces colours and, if needed, the dimensions."],
+        ["Which format should I choose?", "Leave it on Automatic unless a website asks for a specific format. JPG works everywhere. WebP is usually smaller at the same quality. PNG is best for logos, screenshots and pictures with transparency."],
+        ["Does it work on my phone?", "Yes. It is built for phones first. On a phone you can also share the result straight to another app. Very large pictures use a lot of memory, so on an older phone, process fewer pictures at a time."],
+        ["My iPhone photo is HEIC. Can I use it?", "When you choose the photo from the picker, iPhones normally convert it to JPG for you. If a HEIC file is rejected, export or share the photo as JPG first."],
+        ["Are my photo details such as location removed?", "Yes. The compressed copy is created fresh from the picture, so camera information and GPS location in the original file are not carried over."]
+      ],
+      "guide": "<h2>How to reduce image size without ruining it</h2><p>A picture gets big for two reasons: it has a lot of pixels, and it is saved with a lot of detail per pixel. Good compression works on both. First it lowers the quality setting just enough to hide the loss from the eye. If that is still not small enough, it reduces the width and height a little. A phone photo is often 4000 pixels wide, but a website or form only shows it at a fraction of that, so most of those pixels are wasted.</p><h2>JPG, PNG or WebP?</h2><table><thead><tr><th>Format</th><th>Best for</th><th>Notes</th></tr></thead><tbody><tr><td>JPG</td><td>Photos, ID pictures, form uploads</td><td>Works everywhere. No transparency.</td></tr><tr><td>WebP</td><td>Websites and apps</td><td>Usually smaller than JPG at the same quality. Supports transparency.</td></tr><tr><td>PNG</td><td>Logos, screenshots, drawings, transparency</td><td>Lossless, so photos in PNG are large. We reduce the number of colours to shrink it.</td></tr></tbody></table><h2>Why a target size beats a percentage</h2><p>Most tools ask for a percentage, and you have to guess until the file is small enough. A form that says &quot;maximum 100 KB&quot; does not care about percentages. Target size mode does the guessing for you and stays under the limit. That is why it is the default here.</p><h2>Tips for uploads that keep getting rejected</h2><ul><li>Check whether the site wants KB or MB, and pick the matching size, or type it in.</li><li>If the picture must also be a certain width and height, set Longest side first, then choose your size.</li><li>Faces and text need more detail than landscapes, so give them a little more room, for example 100 KB instead of 50 KB.</li><li>Compress the original picture, not a copy that was already compressed. Repeated compression adds visible blocks.</li></ul>",
+      "related": ["compress-pdf", "compress-video", "upscale-image"]
+    },
+    {"slug": "compress-pdf", "name": "PDF Compressor", "cat": "pdf", "color": "#FF3DCB", "status": "soon", "short": "Make a PDF smaller for email and forms. Next on our list.", "keywords": ["reduce pdf size", "shrink pdf", "pdf under 1mb", "pdf compressor", "pdf size reducer", "compress pdf to 200kb", "scanned pdf smaller"]},
+    {"slug": "compress-docs", "name": "Document Size Reducer", "cat": "pdf", "color": "#FF8A3D", "status": "soon", "short": "Shrink Word, PowerPoint and Excel files by optimising their pictures.", "keywords": ["reduce docx size", "reduce word file size", "pptx smaller", "compress powerpoint", "xlsx smaller", "office file reducer"]},
+    {"slug": "compress-video", "name": "Video Compressor", "cat": "video", "color": "#FFC53D", "status": "soon", "short": "Shrink videos for WhatsApp, email and uploads, with a target size.", "keywords": ["reduce video size", "compress mp4", "video under 16mb", "whatsapp video compressor", "shrink video", "video size reducer"]},
+    {"slug": "enhance-video", "name": "Video Enhancer and Upscaler", "cat": "video", "color": "#7B61FF", "status": "soon", "short": "Sharpen, clean up and upscale video to HD or 4K, right in the browser.", "keywords": ["upscale video", "video to 4k", "enhance video quality", "make video clearer", "denoise video", "improve video quality", "video upscaler", "ai video enhancer"]},
+    {"slug": "video-templates", "name": "Video Templates and Quick Editor", "cat": "video", "color": "#FF3DCB", "status": "soon", "short": "Pick a template, drop in your clips and get a polished reel, intro or story.", "keywords": ["video templates", "reel templates", "video editor", "tiktok templates", "youtube intro", "instagram reel maker", "trim video", "add text to video", "add music to video", "wedding video template", "eid video template"]},
+    {"slug": "upscale-image", "name": "AI Image Upscaler", "cat": "image", "color": "#7B61FF", "status": "soon", "short": "Enlarge small or blurry pictures 2x or 4x with sharp detail.", "keywords": ["upscale image", "enhance photo", "increase resolution", "make photo hd", "enlarge image", "ai photo enhancer", "unblur photo"]},
+    {"slug": "resize-image", "name": "Image Resizer and Converter", "cat": "image", "color": "#3DFFB0", "status": "soon", "short": "Resize pictures and convert between JPG, PNG and WebP.", "keywords": ["resize image", "convert png to jpg", "convert jpg to png", "convert to webp", "change image size", "image converter", "crop image"]}
+  ],
+  "variants": [
+    {
+      "slug": "compress-image-to-20kb", "parent": "compress-image", "kb": 20,
+      "title": "Compress Image to 20 KB Online, Free and Private | AS Forge",
+      "desc": "Reduce a photo or signature to under 20 KB in one tap. Free, no signup, and your picture never leaves your device.",
+      "h1": "Compress an image to 20 KB.",
+      "intro": "20 KB is very small, about the size of a short email. It is already selected below: add your picture and download the result.",
+      "body": "<h2>What to expect at 20 KB</h2><p>At this size a face photo usually ends up around 300 to 500 pixels wide, and a signature or a simple scan can stay sharper because it has little detail. The tool lowers quality first, then dimensions, and stops at the best picture that fits.</p><h2>Tips for 20 KB</h2><ul><li>Crop the picture before compressing, so none of the 20 KB is spent on empty background.</li><li>Black and white signatures compress best. Scan or photograph them on plain white paper in good light.</li><li>If the result looks too soft, ask whether 30 or 50 KB is allowed. A small increase makes a big difference to sharpness.</li></ul>",
+      "faq": [["Can a normal photo really fit in 20 KB?", "Yes, but it will be small. A phone photo is millions of pixels, and 20 KB only has room for a few hundred pixels of width with good quality. The tool reduces dimensions as needed and shows you the final size."], ["Will it still be under 20 KB if the site counts 1024 bytes per KB?", "Yes. We count 1 KB as 1000 bytes, so the result is under the limit in both systems."]]
+    },
+    {
+      "slug": "compress-image-to-50kb", "parent": "compress-image", "kb": 50,
+      "title": "Compress Image to 50 KB Online, Free and Private | AS Forge",
+      "desc": "Make a photo smaller than 50 KB for forms and applications. Free, no signup, runs privately in your browser.",
+      "h1": "Compress an image to 50 KB.",
+      "intro": "50 KB is a common limit for profile pictures and application forms. It is selected below: add your picture and download.",
+      "body": "<h2>What to expect at 50 KB</h2><p>At 50 KB a portrait photo can usually stay around 500 to 800 pixels wide with clean faces. That is enough for a profile picture or an ID-style photo shown on a screen.</p><h2>Tips for 50 KB</h2><ul><li>Start from the largest, original picture you have, not a screenshot of it.</li><li>Use Longest side if the form also asks for specific dimensions, then let the tool fit the size.</li><li>If the form asks for JPG, choose JPG under Save as, so you do not get a WebP file.</li></ul>",
+      "faq": [["Is 50 KB enough for a clear passport-style photo?", "For viewing on a screen, usually yes. For printing, no: print needs far more pixels. Use the compressed copy only for the upload that asks for this size."], ["Can I do many pictures at once?", "Yes. Add all of them, then download them one by one or as a single ZIP."]]
+    },
+    {
+      "slug": "compress-image-to-100kb", "parent": "compress-image", "kb": 100,
+      "title": "Compress Image to 100 KB Online, Free and Private | AS Forge",
+      "desc": "Reduce any photo to under 100 KB without a signup. Free and private: your picture is processed in your browser and never uploaded.",
+      "h1": "Compress an image to 100 KB.",
+      "intro": "100 KB is the most requested size for photo uploads. It is selected below, so add your picture and download the result.",
+      "body": "<h2>What to expect at 100 KB</h2><p>At 100 KB most photos can stay between 800 and 1200 pixels wide with good quality. Pictures with a lot of fine detail, like leaves or crowds, will be reduced a bit more than simple pictures, like a face against a plain wall.</p><h2>Tips for 100 KB</h2><ul><li>Photos from a phone camera are the easiest case: they have many spare pixels to give up.</li><li>Screenshots with text may look better as PNG, but they are rarely under 100 KB. Let Automatic decide, then check with Compare.</li><li>Do not compress the same file again and again. Go back to the original each time.</li></ul>",
+      "faq": [["Is the result exactly 100 KB?", "It is always at or under 100 KB, and usually within a few percent of it, because we pick the sharpest version that fits."], ["Does it work for scanned documents?", "Yes, for a picture of a page. For a multi-page PDF, our PDF compressor is coming soon."]]
+    },
+    {
+      "slug": "compress-image-to-200kb", "parent": "compress-image", "kb": 200,
+      "title": "Compress Image to 200 KB Online, Free and Private | AS Forge",
+      "desc": "Shrink a photo to under 200 KB while keeping it sharp. Free, no signup, and your picture stays on your device.",
+      "h1": "Compress an image to 200 KB.",
+      "intro": "200 KB keeps photos looking clean on any screen. It is selected below: add your picture and download.",
+      "body": "<h2>What to expect at 200 KB</h2><p>At 200 KB a typical photo stays around 1200 to 1800 pixels wide, which fills a laptop screen without visible blocks. It is a good size for email attachments, application photos that need a clear face and web pages that should load fast.</p><h2>Tips for 200 KB</h2><ul><li>If the picture is only slightly over 200 KB, the tool lowers quality a little and keeps all the pixels.</li><li>For a website, WebP at this size usually looks better than JPG. Choose WebP under Save as.</li><li>Check the quality rating on each result. Good or Excellent means the loss is hard to see.</li></ul>",
+      "faq": [["Is 200 KB good enough for a website image?", "For most blog and product pictures, yes. For a large hero banner you may want 300 to 500 KB. Pick the size that matches how big the picture is shown."], ["Can I change the dimensions at the same time?", "Yes. Set Longest side, for example 1920 px, and the tool fits the size within that."]]
+    },
+    {
+      "slug": "compress-image-to-500kb", "parent": "compress-image", "kb": 500,
+      "title": "Compress Image to 500 KB Online, Free and Private | AS Forge",
+      "desc": "Reduce a large photo to under 500 KB with almost no visible loss. Free and private, processed in your browser.",
+      "h1": "Compress an image to 500 KB.",
+      "intro": "500 KB is a comfortable size for high quality photos. It is selected below, so add your picture and download.",
+      "body": "<h2>What to expect at 500 KB</h2><p>At 500 KB most photos keep full HD width (1920 pixels) with very little visible loss. Pictures straight from a modern phone are often 3 to 8 MB, so this is a big saving while still looking great.</p><h2>Tips for 500 KB</h2><ul><li>This is a good size for sharing photos in chats and emails.</li><li>Use Compare to look at fine areas such as hair and text at full size.</li><li>If you need to keep every pixel, use Quality mode instead and choose a quality such as 80%.</li></ul>",
+      "faq": [["Will I notice the difference from the original?", "Usually not on a phone or laptop screen. If you zoom in a lot you may see small differences. The Compare slider lets you check."], ["Can I compress a whole folder of photos?", "Yes, add many pictures at once and download them as a ZIP."]]
+    },
+    {
+      "slug": "compress-image-to-1mb", "parent": "compress-image", "kb": 1000,
+      "title": "Compress Image to 1 MB Online, Free and Private | AS Forge",
+      "desc": "Make a photo smaller than 1 MB and keep it sharp. Free, no signup, private: nothing is uploaded.",
+      "h1": "Compress an image to 1 MB.",
+      "intro": "1 MB is a common limit for email and for many upload forms. It is selected below: add your picture and download.",
+      "body": "<h2>What to expect at 1 MB</h2><p>At 1 MB a photo can keep very high quality, often at its original dimensions, so most of the work is lowering the quality setting slightly. A 6 MB phone photo usually shrinks to under 1 MB with no change you can see at normal size.</p><h2>Tips for 1 MB</h2><ul><li>If your picture is already under 1 MB, the tool keeps your original and tells you so.</li><li>Large PNG screenshots can be several MB. Choose JPG or WebP under Save as to get under 1 MB.</li><li>For many photos at once, add them all and use Download all (ZIP).</li></ul>",
+      "faq": [["Is 1 MB 1000 KB?", "Yes. In this tool 1 MB is 1000 KB, and results are always kept under that."], ["Why was my picture kept as it was?", "If your file was already under the size you chose, there was nothing to reduce, so the tool kept your original instead of making it worse."]]
+    }
+  ]
+}
