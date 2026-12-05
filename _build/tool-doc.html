@@ -1,0 +1,29 @@
+<div class="tl" id="tl" data-preset='__PRESET__' data-kind="doc" data-accept="\.(docx|pptx|xlsx)$" data-zip="as-forge-smaller-documents.zip" data-thumb="0" data-compare="0" data-noun="file" data-hint="Use a Word, PowerPoint or Excel file (.docx, .pptx, .xlsx).">
+<div class="tl-grid">
+<label class="dz" id="dz" for="file" tabindex="0" role="button" aria-label="Choose Word, PowerPoint or Excel files">
+<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12 5h17l9 9v29H12z" stroke="#19E8FF" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 5v9h9" stroke="#7B61FF" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 24h14M18 30h14M18 36h8" stroke="#FFC53D" stroke-width="2.4" stroke-linecap="round"/></svg>
+<strong>Drop your documents here</strong>
+<span>or tap to choose. Word (.docx), PowerPoint (.pptx) and Excel (.xlsx).</span>
+<small>Old .doc, .ppt and .xls files are not supported.</small>
+<em class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg> Your files never leave this device</em>
+</label>
+<input id="file" class="vh" type="file" accept=".docx,.pptx,.xlsx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple>
+<aside class="tl-opts" aria-label="Settings">
+<h2 class="hd">Settings</h2>
+<label class="fld">How small?
+<select id="o-level" data-opt="level"><option value="balanced">Balanced (looks the same)</option><option value="small">Smaller</option><option value="smallest">Smallest (pictures a bit softer)</option></select></label>
+<p class="hint">We shrink only the large pictures inside your file. Text, tables, fonts and layout stay exactly as they are.</p>
+</aside>
+
+<div class="res-wrap">
+<div class="sum" id="sum" hidden>
+<div id="sum-text" role="status"></div>
+<div class="sum-btns"><button type="button" class="btn sm pri" id="zip" hidden>Download all (ZIP)</button><button type="button" class="btn sm" id="clear">Clear all</button></div>
+</div>
+<ul class="res" id="res"></ul>
+</div>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+
+<noscript><p class="nojs">This tool needs JavaScript. Please turn it on in your browser.</p></noscript>
+</div>

@@ -371,7 +371,7 @@
       if (tw > 12000 || th > 12000 || tw * th > 100e6) throw new Error('TOOBIG');
       var sc, canvas;
       if (fit === 'inside') {
-        sc = Math.min(tw / W, th / H); tw = Math.max(1, Math.round(W * sc)); th = Math.max(1, Math.round(H * sc));
+        sc = Math.min(tw / W, th / H); if (o.noEnlarge) sc = Math.min(1, sc); tw = Math.max(1, Math.round(W * sc)); th = Math.max(1, Math.round(H * sc));
         canvas = render(bmp, tw, th, mime === 'image/jpeg');
         if (mime === 'image/jpeg') { /* render() already filled white */ }
       } else if (fit === 'stretch') {
@@ -409,9 +409,76 @@
     }).then(function (out) { if (bmp && bmp.close) bmp.close(); return out; }, function (e) { if (bmp && bmp.close) bmp.close(); throw e; });
   }
 
-  function run(kind, file, o, say, onThumb) {
-    return (kind === 'resize' ? resize : kind === 'pdfprep' ? pdfprep : compress)(file, o, say, onThumb);
+  /* ---------- sharp enlarging (not AI): stepwise smooth scaling + unsharp mask ---------- */
+  function boxBlur(src, w, h, r) {
+    var tmp = new Uint8ClampedArray(src.length), out = new Uint8ClampedArray(src.length), d = r * 2 + 1, x, y, c, i, acc;
+    for (c = 0; c < 3; c++) {
+      for (y = 0; y < h; y++) {
+        var row = y * w * 4 + c; acc = 0;
+        for (x = -r; x <= r; x++) acc += src[row + Math.min(w - 1, Math.max(0, x)) * 4];
+        for (x = 0; x < w; x++) {
+          tmp[row + x * 4] = acc / d;
+          acc += src[row + Math.min(w - 1, x + r + 1) * 4] - src[row + Math.max(0, x - r) * 4];
+        }
+      }
+      for (x = 0; x < w; x++) {
+        var col = x * 4 + c; acc = 0;
+        for (y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w * 4 + col];
+        for (y = 0; y < h; y++) {
+          out[y * w * 4 + col] = acc / d;
+          acc += tmp[Math.min(h - 1, y + r + 1) * w * 4 + col] - tmp[Math.max(0, y - r) * w * 4 + col];
+        }
+      }
+    }
+    return out;
+  }
+  function unsharp(canvas, amount, radius) {
+    var w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d'), img = ctx.getImageData(0, 0, w, h), d = img.data;
+    var b1 = boxBlur(d, w, h, radius), b2 = boxBlur(b1, w, h, radius), b3 = boxBlur(b2, w, h, radius), i, c, v;
+    for (i = 0; i < d.length; i += 4) for (c = 0; c < 3; c++) { v = d[i + c] + amount * (d[i + c] - b3[i + c]); d[i + c] = v < 0 ? 0 : v > 255 ? 255 : v; }
+    ctx.putImageData(img, 0, 0);
+  }
+  var SHARP = { off: 0, light: 0.6, medium: 1.0, strong: 1.6 };
+  function upscale(file, o, say, onThumb) {
+    say = say || function () {};
+    var inType = file.type || '', bmp, W, H;
+    say('Reading image…');
+    return decode(file).then(function (b) {
+      bmp = b; W = b.width; H = b.height;
+      if (onThumb) return thumb(bmp, 160).then(function (t) { onThumb(t); });
+    }).then(function () { return supports('image/webp'); }).then(function (canWebp) {
+      var f = Math.max(1, Math.min(8, +o.factor || 2)), cap = 50e6, note = '';
+      if (W * f * H * f > cap) { var f2 = Math.floor(Math.sqrt(cap / (W * H)) * 100) / 100; if (f2 < 1.25) throw new Error('TOOBIG'); note = 'Made ' + f2 + 'x instead of ' + f + 'x so it fits in this browser.'; f = f2; }
+      var tw = Math.round(W * f), th = Math.round(H * f), fmt = o.format || 'auto', mime;
+      if (fmt === 'jpeg') mime = 'image/jpeg'; else if (fmt === 'png') mime = 'image/png'; else if (fmt === 'webp') mime = canWebp ? 'image/webp' : 'image/jpeg';
+      else mime = inType === 'image/png' ? 'image/png' : 'image/jpeg';
+      say('Enlarging…');
+      var cur = bmp, cw = W, ch = H, canvas = null, first = true;
+      while (cw < tw || ch < th) {
+        var nw = Math.min(tw, Math.round(cw * 1.6)), nh = Math.min(th, Math.round(ch * 1.6));
+        if (nw === cw && nh === ch) break;
+        var c2 = makeCanvas(nw, nh), x2 = c2.getContext('2d');
+        if (first && o.denoise) { try { x2.filter = 'blur(0.5px)'; } catch (e) {} }
+        x2.imageSmoothingQuality = 'high'; x2.drawImage(cur, 0, 0, cw, ch, 0, 0, nw, nh);
+        cur = c2; cw = nw; ch = nh; canvas = c2; first = false;
+      }
+      if (!canvas) canvas = render(bmp, tw, th, false);
+      var amt = SHARP[o.sharpness] != null ? SHARP[o.sharpness] : SHARP.medium;
+      if (amt > 0) { say('Sharpening…'); unsharp(canvas, amt, f >= 3 ? 2 : 1); }
+      if (mime === 'image/jpeg') { var c3 = makeCanvas(canvas.width, canvas.height), x3 = c3.getContext('2d'); x3.fillStyle = '#fff'; x3.fillRect(0, 0, c3.width, c3.height); x3.drawImage(canvas, 0, 0); canvas = c3; }
+      return toBlob(canvas, mime, Math.min(0.98, Math.max(0.5, +o.quality || 0.92))).then(function (blob) {
+        var ext = EXT[mime] || 'jpg';
+        return { blob: blob, name: baseName(file.name) + '-' + (Math.round(f * 100) / 100) + 'x-' + canvas.width + 'x' + canvas.height + '.' + ext,
+          meta: { inW: W, inH: H, outW: canvas.width, outH: canvas.height, inSize: file.size, outSize: blob.size, mime: mime, kept: false, fits: true, note: note, colors: 0, q: 0, psnr: null, grow: true } };
+      });
+    }).then(function (out) { if (bmp && bmp.close) bmp.close(); return out; }, function (e) { if (bmp && bmp.close) bmp.close(); throw e; });
   }
 
-  root.ASImg = { compress: compress, resize: resize, pdfprep: pdfprep, run: run, supports: supports };
+  function run(kind, file, o, say, onThumb) {
+    if (kind === 'doc') return root.ASDoc.reduce(file, o, say);
+    if (kind === 'pdfc') return root.ASPdfShrink.shrink(file, o, say);
+    return (kind === 'resize' ? resize : kind === 'pdfprep' ? pdfprep : kind === 'upscale' ? upscale : compress)(file, o, say, onThumb);
+  }
+
+  root.ASImg = { compress: compress, resize: resize, upscale: upscale, pdfprep: pdfprep, run: run, supports: supports };
 })(typeof self !== 'undefined' ? self : this);

@@ -1,0 +1,44 @@
+<div class="tl" id="tl" data-preset='__PRESET__' data-vmode="studio">
+<p class="hint warn" id="unsup" hidden>This tool needs a recent Google Chrome, Edge or Firefox on a computer or Android phone. Your browser cannot record video here.</p>
+<div class="tl-grid" id="work">
+<div class="vcol">
+<label class="dz" id="dz" for="file" tabindex="0" role="button" aria-label="Choose a video">
+<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="10" width="30" height="28" rx="5" stroke="#19E8FF" stroke-width="2.2"/><path d="M35 20l8-5v18l-8-5z" stroke="#FFC53D" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 19l8 5-8 5z" fill="#FF3DCB"/></svg>
+<strong>Drop a video here</strong>
+<span>or tap to choose one from your phone or computer.</span>
+<small>MP4, MOV, WebM. One video at a time.</small>
+<em class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg> Your video never leaves this device</em>
+</label>
+<input id="file" class="vh" type="file" accept="video/*">
+<div id="slidepick" hidden><label class="dz" for="pics" tabindex="0" style="min-height:160px"><strong>Choose your pictures</strong><span>Pick 2 to 40 photos. They play in the order you choose.</span><small>JPG, PNG, WebP.</small></label><input id="pics" class="vh" type="file" accept="image/*" multiple><p class="hint" id="slidelist"></p></div>
+<div class="vstage" id="stage" hidden><video id="pv" controls playsinline muted preload="metadata"></video></div>
+<p class="hint" id="meta" role="status"></p>
+</div>
+<aside class="tl-opts" aria-label="Settings">
+<h2 class="hd">Settings</h2>
+<div class="seg" role="radiogroup" aria-label="What to make"><button type="button" role="radio" data-tab="edit" aria-checked="true">Edit a video</button><button type="button" role="radio" data-tab="slides" aria-checked="false">Photo slideshow</button></div>
+<div class="chips" role="group" aria-label="Templates"><button type="button" class="chip" data-set="shape=tall">Reel / TikTok / Short 9:16</button><button type="button" class="chip" data-set="shape=sq">Square 1:1</button><button type="button" class="chip" data-set="shape=wide">YouTube 16:9</button><button type="button" class="chip" data-set="shape=orig" data-in-tab="edit">Original shape</button></div>
+<select data-opt="shape" hidden><option value="tall" selected>9:16</option><option value="sq">1:1</option><option value="wide">16:9</option><option value="orig">original</option></select>
+<div data-in-tab="edit"><label class="fld">If the shape is different<select data-opt="fit" ><option value="cover" selected>Fill the screen (crop edges)</option><option value="blur">Fit with a blurred background</option><option value="contain">Fit with black bars</option></select></label>
+<div class="two"><label class="fld">Start (seconds)<input type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-opt="trimStart"></label><label class="fld">End (seconds)<input id="o-trimEnd" type="number" min="0" step="any" inputmode="decimal" placeholder="end" data-opt="trimEnd"></label></div>
+<label class="fld">Speed<select data-opt="speed" ><option value="1" selected>Normal</option><option value="0.5">Slow 0.5x</option><option value="1.5">Fast 1.5x</option><option value="2">Fast 2x</option></select></label></div>
+<div data-in-tab="slides" hidden><label class="fld">Seconds per picture<input type="number" min="1" max="10" step="any" value="3" data-opt="slideSec"></label><label class="fld">Change between pictures<select data-opt="trans" ><option value="fade" selected>Smooth fade</option><option value="cut">Straight cut</option></select></label><label class="chk"><input type="checkbox" data-opt="zoom" checked> Slow zoom on each picture</label>
+<label class="fld">Music (optional)<input type="file" id="music" accept="audio/*"></label><p class="hint" id="musicname">No music</p></div>
+<label class="fld">Look<select data-opt="look" ><option value="none" selected>No filter</option><option value="vivid">Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinematic">Cinematic</option><option value="bw">Black and white</option><option value="fade">Soft fade</option></select></label>
+<label class="fld">Title text<input type="text" maxlength="120" placeholder="Add a title (optional)" data-opt="text" data-str="1"></label>
+<div class="two"><label class="fld">Where<select data-opt="textPos" ><option value="bottom" selected>Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></label><label class="fld">Style<select data-opt="textStyle" ><option value="white" selected>White on dark</option><option value="yellow">Yellow on dark</option><option value="dark">Dark on white</option><option value="plain">Plain white</option></select></label></div>
+<label class="fld">Show the title<select data-opt="textFor" ><option value="0" selected>The whole time</option><option value="3">First 3 seconds</option><option value="5">First 5 seconds</option></select></label>
+<label class="chk"><input type="checkbox" data-opt="fadeIO" checked> Fade in and out</label>
+<label class="chk"><input type="checkbox" data-opt="mute"> Remove the sound</label>
+</aside>
+<div class="res-wrap">
+<p class="hint" id="est" role="status"></p>
+<p class="hint">Your video is re-recorded in your browser with the choices you make. Keep this tab open and visible while it works.</p>
+<div class="sum-btns" style="justify-content:flex-start"><button type="button" class="btn pri" id="go" disabled>Start</button><button type="button" class="btn" id="stop" hidden>Cancel</button></div>
+<div class="vprog" id="prog" hidden><div class="vbar"><i id="bar"></i></div><p id="pt" role="status"></p></div>
+<div class="pdf-out" id="result" hidden style="flex-direction:column;align-items:stretch"><video id="rv" controls playsinline style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video><div style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div id="rtext" role="status"></div><a class="btn pri" id="dl" href="#">Download video</a></div></div>
+</div>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+<noscript><p class="nojs">This tool needs JavaScript. Please turn it on in your browser.</p></noscript>
+</div>

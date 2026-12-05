@@ -1,0 +1,38 @@
+<div class="tl" id="tl" data-preset='__PRESET__' data-kind="upscale" data-accept="^image/|\.(jpe?g|png|webp|avif|gif|bmp)$" data-zip="as-forge-enlarged-images.zip" data-thumb="1" data-compare="1" data-noun="image" data-hint="Please choose picture files (JPG, PNG, WebP).">
+<div class="tl-grid">
+<label class="dz" id="dz" for="file" tabindex="0" role="button" aria-label="Choose pictures to enlarge">
+<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="5" stroke="#19E8FF" stroke-width="2.2"/><circle cx="17" cy="20" r="3.4" fill="#FFC53D"/><path d="M7 35l11-10 8 7 6-5 10 9" stroke="#7B61FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<strong>Drop pictures here</strong>
+<span>or tap to choose. You can also paste with Ctrl+V.</span>
+<small>JPG, PNG, WebP, AVIF, GIF.</small>
+<em class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg> Your files never leave this device</em>
+</label>
+<input id="file" class="vh" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple>
+<aside class="tl-opts" aria-label="Settings">
+<h2 class="hd">Settings</h2>
+<div class="chips" role="group" aria-label="Enlarge by"><button type="button" class="chip" data-set="factor=2">2x</button><button type="button" class="chip" data-set="factor=3">3x</button><button type="button" class="chip" data-set="factor=4">4x</button></div>
+<input type="hidden" data-opt="factor" value="2">
+<label class="fld">Sharpness
+<select data-opt="sharpness"><option value="light">Light</option><option value="medium" selected>Medium</option><option value="strong">Strong</option><option value="off">Off</option></select></label>
+<label class="chk"><input type="checkbox" data-opt="denoise"> Soften blocky or noisy pictures first</label>
+<label class="fld">Save as
+<select data-opt="format"><option value="auto">Same as original</option><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label>
+<p class="hint">This is sharp enlarging, not AI. It makes pictures bigger and crisper, but it cannot invent detail that was never there.</p>
+</aside>
+
+<div class="res-wrap">
+<div class="sum" id="sum" hidden>
+<div id="sum-text" role="status"></div>
+<div class="sum-btns"><button type="button" class="btn sm pri" id="zip" hidden>Download all (ZIP)</button><button type="button" class="btn sm" id="clear">Clear all</button></div>
+</div>
+<ul class="res" id="res"></ul>
+</div>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+<dialog id="cmp" class="cmp-dlg" aria-label="Compare before and after">
+<div class="cmp-head"><strong id="cmp-t"></strong><button type="button" class="btn sm" id="cmp-x">Close</button></div>
+<div class="cmp-box" id="cmp-box"><img id="cmp-a" alt="Original"><img id="cmp-b" alt="Compressed"><span class="cmp-line" id="cmp-line"></span><span class="cmp-tag l">Original</span><span class="cmp-tag r">Compressed</span></div>
+<input id="cmp-r" type="range" min="0" max="100" value="50" aria-label="Slide to compare">
+</dialog>
+<noscript><p class="nojs">This tool needs JavaScript. Please turn it on in your browser.</p></noscript>
+</div>

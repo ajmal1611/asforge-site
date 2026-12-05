@@ -117,7 +117,7 @@
    "name": "PDF Compressor",
    "cat": "pdf",
    "color": "#FF3DCB",
-   "status": "soon",
+   "status": "live",
    "short": "Make a PDF smaller for email and forms. Next on our list.",
    "keywords": [
     "reduce pdf size",
@@ -127,14 +127,74 @@
     "pdf size reducer",
     "compress pdf to 200kb",
     "scanned pdf smaller"
-   ]
+   ],
+   "title": "PDF Compressor: Reduce PDF Size Online, Free and Private | AS Forge",
+   "desc": "Make a PDF smaller for email and forms by shrinking its pictures. Pick a level or a limit like 500 KB. Free, no signup, and the PDF never leaves your device.",
+   "h1": "Make your PDF smaller. Keep it private.",
+   "intro": "Scanned pages and photo PDFs are big because of their pictures. We shrink those pictures, keep every word and layout as it is, and the file never leaves your device.",
+   "steps": [
+    [
+     "Add your PDFs",
+     "Drop them in or tap to choose. You can add many at once."
+    ],
+    [
+     "Pick how small",
+     "Choose a level, or set a limit such as 500 KB for an upload form."
+    ],
+    [
+     "Download",
+     "Each PDF is ready in seconds. Download one, or all of them as a ZIP."
+    ]
+   ],
+   "faq": [
+    [
+     "Are my files uploaded anywhere?",
+     "No. Everything happens inside your browser on your own device. Your files are never sent to AS Forge or to any other server, and nothing is stored once you close the page."
+    ],
+    [
+     "Why did my PDF not get much smaller?",
+     "A PDF that is mostly text is already small. The size usually comes from pictures, so we shrink those. If a PDF has no large pictures we tell you and keep the original."
+    ],
+    [
+     "Will the text and layout change?",
+     "No. Only the large pictures inside are re-compressed. Text, links, fonts and page layout stay exactly as they were."
+    ],
+    [
+     "Which PDFs does it support?",
+     "Normal PDFs that contain photos or scans, including most scanner and phone-scan files. Password protected PDFs and a few packed formats are refused safely, and we say so instead of damaging the file."
+    ],
+    [
+     "How do I get a PDF under 1 MB or 500 KB?",
+     "Choose Under a size, type your limit and add the file. We lower picture quality step by step until it fits. If text and layout alone are larger than your limit, we tell you."
+    ],
+    [
+     "Is there a file size limit?",
+     "About 200 MB per file, because the work happens in your browser memory."
+    ]
+   ],
+   "guide": "<h2>How to reduce PDF size without losing the text</h2><p>A PDF is a bundle of text, fonts and pictures. Text and fonts are tiny. A single phone photo or scanned page can be several megabytes. So the fastest way to shrink a PDF is to shrink the pictures inside it, and leave everything else alone. That is exactly what this tool does.</p><h2>Which setting should I use?</h2><ul><li><b>Balanced</b> keeps pages looking the same on screen and is a good first try.</li><li><b>Smaller</b> and <b>Smallest</b> lower picture quality more. Small print on scans can look softer.</li><li><b>Under a size</b> is best for forms that say \"maximum 1 MB\". We lower quality only as much as needed.</li></ul><h2>What it cannot do</h2><p>It does not remove pages, fix damaged files, or unlock password protected PDFs. A PDF with no large pictures cannot be made much smaller, and we tell you instead of pretending.</p>",
+   "related": [
+    "compress-image",
+    "image-to-pdf",
+    "compress-docs"
+   ],
+   "ui": "tool-pdfc.html",
+   "scripts": [
+    "/js/runner.js",
+    "/js/img-engine.js",
+    "/js/office.js",
+    "/js/pdfshrink.js",
+    "/js/zip.js",
+    "/js/tool-files.js"
+   ],
+   "verb": "Compress"
   },
   {
    "slug": "compress-docs",
    "name": "Document Size Reducer",
    "cat": "pdf",
    "color": "#FF8A3D",
-   "status": "soon",
+   "status": "live",
    "short": "Shrink Word, PowerPoint and Excel files by optimising their pictures.",
    "keywords": [
     "reduce docx size",
@@ -143,14 +203,74 @@
     "compress powerpoint",
     "xlsx smaller",
     "office file reducer"
-   ]
+   ],
+   "title": "Reduce Word, PowerPoint and Excel File Size Online, Free | AS Forge",
+   "desc": "Shrink DOCX, PPTX and XLSX files by re-compressing the large pictures inside. Free, private, and your document never leaves your device.",
+   "h1": "Shrink Word, PowerPoint and Excel files.",
+   "intro": "Big documents are almost always big because of pictures. We shrink the pictures inside your .docx, .pptx or .xlsx and leave your text, tables and layout untouched.",
+   "steps": [
+    [
+     "Add your documents",
+     "Drop in Word, PowerPoint or Excel files. Many at once is fine."
+    ],
+    [
+     "Pick how small",
+     "Balanced keeps the look. Smallest saves the most."
+    ],
+    [
+     "Download",
+     "Get each smaller file, or all of them in one ZIP."
+    ]
+   ],
+   "faq": [
+    [
+     "Are my files uploaded anywhere?",
+     "No. Everything happens inside your browser on your own device. Your files are never sent to AS Forge or to any other server, and nothing is stored once you close the page."
+    ],
+    [
+     "Will my document look the same?",
+     "Yes at Balanced. Only large pictures are re-compressed, and never made bigger. Text, tables, charts, fonts and layout are not touched. At Smallest, pictures can look slightly softer."
+    ],
+    [
+     "Does it work on old .doc, .ppt and .xls files?",
+     "Not yet. It supports the modern formats .docx, .pptx and .xlsx. In Word, PowerPoint or Excel you can save an old file as a modern one first."
+    ],
+    [
+     "Why did my file not get smaller?",
+     "If a document has no large pictures it is mostly text and already small. We tell you this and keep the original instead of changing it for nothing."
+    ],
+    [
+     "Is it safe for confidential documents?",
+     "The file is processed only inside your browser and is never uploaded, so it is a good fit for private documents. Close the page when you are done."
+    ],
+    [
+     "Will it break my macros or formulas?",
+     "Only picture files inside the document are replaced. Formulas, text and styles are copied across exactly. Macro-enabled files (.docm, .xlsm) are not accepted."
+    ]
+   ],
+   "guide": "<h2>Why are Word and PowerPoint files so big?</h2><p>A .docx, .pptx or .xlsx file is a ZIP folder. Inside is a media folder with every picture you pasted in, usually at full camera size. A 12 megapixel photo pasted into a slide is far larger than any screen needs, so shrinking it costs almost nothing in looks.</p><h2>What we change</h2><p>We find large JPG and PNG pictures, scale down the ones that are bigger than needed, and save them again. If the new picture is not clearly smaller, we keep the original. Everything else in the file is copied across byte for byte.</p><h2>Tips</h2><ul><li>Try Balanced first. Move to Smaller if you need to fit an email limit.</li><li>PNG screenshots are only shrunk by scaling. Pasting them as JPG in your document gives bigger savings.</li><li>Keep your original file until you have opened the smaller one and checked it.</li></ul>",
+   "related": [
+    "compress-pdf",
+    "compress-image",
+    "image-to-pdf"
+   ],
+   "ui": "tool-doc.html",
+   "scripts": [
+    "/js/runner.js",
+    "/js/img-engine.js",
+    "/js/office.js",
+    "/js/pdfshrink.js",
+    "/js/zip.js",
+    "/js/tool-files.js"
+   ],
+   "verb": "Shrink"
   },
   {
    "slug": "compress-video",
    "name": "Video Compressor",
    "cat": "video",
    "color": "#FFC53D",
-   "status": "soon",
+   "status": "live",
    "short": "Shrink videos for WhatsApp, email and uploads, with a target size.",
    "keywords": [
     "reduce video size",
@@ -159,14 +279,72 @@
     "whatsapp video compressor",
     "shrink video",
     "video size reducer"
-   ]
+   ],
+   "title": "Video Compressor: Reduce Video Size Online, Free and Private | AS Forge",
+   "desc": "Make a video fit a size limit such as 16 MB for WhatsApp or 25 MB for email. Free, no signup, and the video never leaves your device.",
+   "h1": "Make your video fit the size limit.",
+   "intro": "Pick a limit such as 16 MB for WhatsApp or 25 MB for email. We choose the best picture size and quality that fits, right on your device, and nothing is uploaded.",
+   "steps": [
+    [
+     "Add your video",
+     "Drop it in or tap to choose. MP4, MOV and WebM work."
+    ],
+    [
+     "Pick the limit",
+     "Tap WhatsApp, Email or type your own size in MB."
+    ],
+    [
+     "Start and download",
+     "It records in real time. When it is done, preview it and download."
+    ]
+   ],
+   "faq": [
+    [
+     "Is my video uploaded anywhere?",
+     "No. The video is played and re-recorded inside your own browser on your own device. It is never sent to AS Forge or any other server."
+    ],
+    [
+     "Why does it take as long as the video?",
+     "Your browser can only re-encode video by playing it and recording the result, so it runs in real time. A 2 minute video takes about 2 minutes. Keep the tab open and visible while it works."
+    ],
+    [
+     "Which video formats work?",
+     "Whatever your browser can play: MP4 (H.264), MOV from many phones, and WebM. The result is an MP4 in Chrome and Edge, and WebM where the browser cannot write MP4."
+    ],
+    [
+     "Will it be exactly under my limit?",
+     "We aim a little under it, but browsers cannot hit a size exactly. If the result is slightly over, we tell you, and you can pick a smaller limit and run it again."
+    ],
+    [
+     "Can I compress a long video?",
+     "Yes, but it takes as long as the video. For long videos a desktop app is faster. Keep the tab open and your computer awake."
+    ],
+    [
+     "Does it work on a phone?",
+     "Yes on recent Chrome for Android. Phones are slower and the screen must stay on, so a computer is better for long videos."
+    ]
+   ],
+   "guide": "<h2>How to make a video smaller for WhatsApp or email</h2><p>A video file size is mostly set by two things: how many pixels each frame has, and how many bits per second are spent on them. To fit a limit, we work out the bits per second that will land just under your size for the length of your video, then choose the largest picture size that still looks clean at that rate.</p><h2>Tips</h2><ul><li>Shorter clips keep more quality at the same limit. Trim the video first with the Video Templates and Editor.</li><li>Removing the sound saves a little more.</li><li>Choose a lower largest picture size such as 720p if the result looks blocky.</li></ul><h2>Honest limits</h2><p>This tool uses your browser to record the video again, so it is real time and the exact size varies a little. A desktop encoder is faster and more exact, but the video would have to leave your device or be installed. Here, it stays private.</p>",
+   "related": [
+    "enhance-video",
+    "video-templates",
+    "compress-image"
+   ],
+   "ui": "tool-vcomp.html",
+   "scripts": [
+    "/js/runner.js",
+    "/js/vid-gl.js",
+    "/js/vid-engine.js",
+    "/js/tool-video.js"
+   ],
+   "verb": "Compress"
   },
   {
    "slug": "enhance-video",
    "name": "Video Enhancer and Upscaler",
    "cat": "video",
    "color": "#7B61FF",
-   "status": "soon",
+   "status": "live",
    "short": "Sharpen, clean up and upscale video to HD or 4K, right in the browser.",
    "keywords": [
     "upscale video",
@@ -177,14 +355,72 @@
     "improve video quality",
     "video upscaler",
     "ai video enhancer"
-   ]
+   ],
+   "title": "Video Enhancer: Sharpen and Upscale Video to HD, Free | AS Forge",
+   "desc": "Sharpen, clean up and enlarge video to 1080p or 4K in your browser. Free, private, and the video never leaves your device. Not AI, and we say so.",
+   "h1": "Sharpen and enlarge your video.",
+   "intro": "Raise a video to 1080p or 4K, sharpen it, clean up grain and fix the colours, all on your own graphics chip. Nothing is uploaded. It is not AI, and we are clear about that.",
+   "steps": [
+    [
+     "Add your video",
+     "Drop it in or tap to choose."
+    ],
+    [
+     "Choose the look",
+     "Pick the output size, how sharp, how much to clean up, and a colour look."
+    ],
+    [
+     "Start and download",
+     "It records in real time. Preview the result, then download it."
+    ]
+   ],
+   "faq": [
+    [
+     "Is my video uploaded anywhere?",
+     "No. The video is played and re-recorded inside your own browser on your own device. It is never sent to AS Forge or any other server."
+    ],
+    [
+     "Why does it take as long as the video?",
+     "Your browser can only re-encode video by playing it and recording the result, so it runs in real time. A 2 minute video takes about 2 minutes. Keep the tab open and visible while it works."
+    ],
+    [
+     "Is this AI upscaling?",
+     "No. It enlarges with smooth scaling and then sharpens, cleans up noise and adjusts colour on your graphics chip. It makes video bigger and crisper but cannot invent detail that was never recorded."
+    ],
+    [
+     "Why does 4K feel slow?",
+     "4K means four times more pixels than Full HD. On a laptop with integrated graphics the video may drop frames while recording. Try 1080p first."
+    ],
+    [
+     "Will it fix a very blurry video?",
+     "It can make a soft video look clearer and cleaner, but real blur cannot be undone."
+    ],
+    [
+     "What if I need real AI upscaling?",
+     "A GPU model such as Real-ESRGAN gives better results on faces and detail. That needs a strong graphics card or a service that uploads your video. This tool is the private, instant option."
+    ]
+   ],
+   "guide": "<h2>What the enhancer actually does</h2><p>Each frame of your video goes through your graphics chip. It is enlarged to the size you choose, then sharpened so edges look crisp, lightly cleaned of grain, and adjusted for brightness, contrast and colour. The frames are recorded into a new video file.</p><h2>Settings that work well</h2><ul><li><b>Old phone or screen recordings:</b> 1080p, Medium sharpness, Light clean-up.</li><li><b>Dark or grainy clips:</b> raise Brightness a little and choose Strong clean-up.</li><li><b>Dull colours:</b> try the Vivid look.</li></ul><h2>Honest limits</h2><p>This is classical enhancement, not an AI model. It is private and needs nothing installed, but it cannot add real detail.</p>",
+   "related": [
+    "compress-video",
+    "video-templates",
+    "upscale-image"
+   ],
+   "ui": "tool-venh.html",
+   "scripts": [
+    "/js/runner.js",
+    "/js/vid-gl.js",
+    "/js/vid-engine.js",
+    "/js/tool-video.js"
+   ],
+   "verb": "Enhance"
   },
   {
    "slug": "video-templates",
    "name": "Video Templates and Quick Editor",
    "cat": "video",
    "color": "#FF3DCB",
-   "status": "soon",
+   "status": "live",
    "short": "Pick a template, drop in your clips and get a polished reel, intro or story.",
    "keywords": [
     "video templates",
@@ -198,14 +434,72 @@
     "add music to video",
     "wedding video template",
     "eid video template"
-   ]
+   ],
+   "title": "Video Templates and Quick Editor: Reels, Shorts, Slideshows, Free | AS Forge",
+   "desc": "Make a Reel, Short or square video with a title, a look, trim and speed, or turn photos into a slideshow. Free, private, and nothing is uploaded.",
+   "h1": "Make Reels, Shorts and slideshows.",
+   "intro": "Pick a template shape, add a title, choose a look, trim and speed it up, or turn your photos into a slideshow with music. It all happens on your device.",
+   "steps": [
+    [
+     "Choose what to make",
+     "Edit a video, or make a slideshow from photos."
+    ],
+    [
+     "Pick the shape and style",
+     "Reel 9:16, square, or wide. Add a title and pick a look."
+    ],
+    [
+     "Start and download",
+     "It records in real time. Preview it, then download."
+    ]
+   ],
+   "faq": [
+    [
+     "Is my video uploaded anywhere?",
+     "No. The video is played and re-recorded inside your own browser on your own device. It is never sent to AS Forge or any other server."
+    ],
+    [
+     "Why does it take as long as the video?",
+     "Your browser can only re-encode video by playing it and recording the result, so it runs in real time. A 2 minute video takes about 2 minutes. Keep the tab open and visible while it works."
+    ],
+    [
+     "What can I do with it?",
+     "Fit a video to a Reel, Short, square or wide shape, add a title, apply a look, trim the start and end, change speed, fade in and out, remove sound, or make a slideshow from photos with optional music."
+    ],
+    [
+     "Can I join several clips?",
+     "Not yet. For now it edits one video at a time, or turns many photos into one slideshow."
+    ],
+    [
+     "Can I add my own music?",
+     "Yes, in the slideshow mode. Choose any audio file and it plays under your pictures and fades out at the end."
+    ],
+    [
+     "Why is the result an MP4 or WebM?",
+     "Chrome and Edge can write MP4. Browsers that cannot write MP4 save WebM, and we tell you."
+    ]
+   ],
+   "guide": "<h2>Make social videos without an app</h2><p>Instagram Reels, TikTok and YouTube Shorts all use a tall 9:16 picture. A phone clip in landscape needs to be cropped, or fitted with a blurred background, to fill that shape. This tool does that, adds your title in a clean style, applies a colour look and records a new video, all in your browser.</p><h2>Slideshows</h2><p>Choose your photos in order, set the seconds per picture, keep the slow zoom and smooth fade, and add music if you like. The result is a single video you can post anywhere.</p><h2>Honest limits</h2><p>It records in real time, so a 30 second video takes about 30 seconds. It is a quick editor, not a full timeline. For several clips and layers, use a full editor.</p>",
+   "related": [
+    "compress-video",
+    "enhance-video",
+    "resize-image"
+   ],
+   "ui": "tool-vstudio.html",
+   "scripts": [
+    "/js/runner.js",
+    "/js/vid-gl.js",
+    "/js/vid-engine.js",
+    "/js/tool-video.js"
+   ],
+   "verb": "Make"
   },
   {
    "slug": "upscale-image",
-   "name": "AI Image Upscaler",
+   "name": "Image Upscaler",
    "cat": "image",
    "color": "#7B61FF",
-   "status": "soon",
+   "status": "live",
    "short": "Enlarge small or blurry pictures 2x or 4x with sharp detail.",
    "keywords": [
     "upscale image",
@@ -215,7 +509,65 @@
     "enlarge image",
     "ai photo enhancer",
     "unblur photo"
-   ]
+   ],
+   "title": "Image Upscaler: Enlarge Photos 2x, 3x, 4x Online, Free | AS Forge",
+   "desc": "Make small pictures bigger and crisper, 2x to 4x, with sharpening. Free, private, and your picture never leaves your device. Not AI, and we say so.",
+   "h1": "Make small pictures bigger and sharper.",
+   "intro": "Enlarge a picture 2x, 3x or 4x with smooth scaling and careful sharpening. It runs on your device, so nothing is uploaded. It is sharp enlarging, not AI.",
+   "steps": [
+    [
+     "Add your pictures",
+     "Drop them in, tap to choose, or paste."
+    ],
+    [
+     "Pick the size",
+     "Choose 2x, 3x or 4x and how sharp it should be."
+    ],
+    [
+     "Compare and download",
+     "Slide to compare, then download one picture or all as a ZIP."
+    ]
+   ],
+   "faq": [
+    [
+     "Are my files uploaded anywhere?",
+     "No. Everything happens inside your browser on your own device. Your files are never sent to AS Forge or to any other server, and nothing is stored once you close the page."
+    ],
+    [
+     "Is this AI upscaling?",
+     "No, and we want to be honest about that. It uses high quality scaling plus an unsharp mask. It makes pictures bigger and crisper, but it cannot invent detail that was never in the picture."
+    ],
+    [
+     "How big can the result be?",
+     "Up to about 50 megapixels in a browser. If your choice is too big we make it as large as fits and tell you."
+    ],
+    [
+     "Which sharpness should I use?",
+     "Medium suits most photos. Use Light for faces and skin, Strong for logos and text, and tick the soften option for blocky, heavily compressed pictures."
+    ],
+    [
+     "Can it fix a blurry photo?",
+     "It can make a soft picture look crisper, but it cannot recover detail lost to blur or heavy compression."
+    ],
+    [
+     "Will transparency be kept?",
+     "Yes for PNG and WebP. Saving as JPG fills transparent areas with white."
+    ]
+   ],
+   "guide": "<h2>How to enlarge a picture without it falling apart</h2><p>When you scale a picture up, the computer has to guess the new pixels. Enlarging in several smaller steps gives smoother edges than one big jump. Then a gentle sharpening pass brings back crispness at edges. That is what this tool does, step by step, inside your browser.</p><h2>Choosing a factor</h2><ul><li><b>2x</b> is the safe choice and looks very natural.</li><li><b>3x and 4x</b> work best on simple pictures, logos and screenshots. Photos start to look soft.</li></ul><h2>Honest limits</h2><p>Real AI upscalers invent plausible detail using large models, and they need a strong graphics card or a server. This tool does not, so it stays private and instant. If you need AI detail, an AI upscaler on a GPU will do better on faces and photos.</p>",
+   "related": [
+    "resize-image",
+    "compress-image",
+    "image-to-pdf"
+   ],
+   "ui": "tool-upscale.html",
+   "scripts": [
+    "/js/runner.js",
+    "/js/img-engine.js",
+    "/js/zip.js",
+    "/js/tool-files.js"
+   ],
+   "verb": "Enlarge"
   },
   {
    "slug": "resize-image",
@@ -703,6 +1055,302 @@
     [
      "Will the quality drop?",
      "Only if you ask for it. \"Good\" keeps pictures sharp for reading, and \"Best\" keeps the most detail."
+    ]
+   ]
+  },
+  {
+   "slug": "compress-pdf-to-1mb",
+   "parent": "compress-pdf",
+   "preset": {
+    "mode": "target",
+    "targetKB": 1000
+   },
+   "pill": "PDF under 1 MB",
+   "title": "Compress PDF to 1 MB Online, Free and Private | AS Forge",
+   "desc": "Reduce a PDF to under 1 MB for email or an upload form. Free, no signup, and the PDF never leaves your device.",
+   "h1": "Compress a PDF to under 1 MB.",
+   "intro": "The limit is already set to 1 MB below. Add your PDF and download the smaller file. It never leaves your device.",
+   "body": "<h2>Getting a PDF under 1 MB</h2><p>We shrink the pictures inside the PDF, lowering quality step by step until the whole file fits under 1 MB. Text and layout are never changed.</p><h2>If it does not fit</h2><p>A scan of many pages can need more than 1 MB even at low quality. In that case we give you the smallest we can make and tell you. You can split the file, or remove pages first, and try again.</p>",
+   "faq": [
+    [
+     "Can any PDF be made smaller than 1 MB?",
+     "Not always. If a PDF is mostly photos we can usually get there. A PDF with hundreds of pages of text may already be above or below 1 MB no matter what, and we say so."
+    ]
+   ]
+  },
+  {
+   "slug": "compress-pdf-to-500kb",
+   "parent": "compress-pdf",
+   "preset": {
+    "mode": "target",
+    "targetKB": 500
+   },
+   "pill": "PDF under 500 KB",
+   "title": "Compress PDF to 500 KB Online, Free and Private | AS Forge",
+   "desc": "Reduce a PDF to under 500 KB for email or an upload form. Free, no signup, and the PDF never leaves your device.",
+   "h1": "Compress a PDF to under 500 KB.",
+   "intro": "The limit is already set to 500 KB below. Add your PDF and download the smaller file. It never leaves your device.",
+   "body": "<h2>Getting a PDF under 500 KB</h2><p>We shrink the pictures inside the PDF, lowering quality step by step until the whole file fits under 500 KB. Text and layout are never changed.</p><h2>If it does not fit</h2><p>A scan of many pages can need more than 500 KB even at low quality. In that case we give you the smallest we can make and tell you. You can split the file, or remove pages first, and try again.</p>",
+   "faq": [
+    [
+     "Can any PDF be made smaller than 500 KB?",
+     "Not always. If a PDF is mostly photos we can usually get there. A PDF with hundreds of pages of text may already be above or below 500 KB no matter what, and we say so."
+    ]
+   ]
+  },
+  {
+   "slug": "compress-pdf-to-200kb",
+   "parent": "compress-pdf",
+   "preset": {
+    "mode": "target",
+    "targetKB": 200
+   },
+   "pill": "PDF under 200 KB",
+   "title": "Compress PDF to 200 KB Online, Free and Private | AS Forge",
+   "desc": "Reduce a PDF to under 200 KB for email or an upload form. Free, no signup, and the PDF never leaves your device.",
+   "h1": "Compress a PDF to under 200 KB.",
+   "intro": "The limit is already set to 200 KB below. Add your PDF and download the smaller file. It never leaves your device.",
+   "body": "<h2>Getting a PDF under 200 KB</h2><p>We shrink the pictures inside the PDF, lowering quality step by step until the whole file fits under 200 KB. Text and layout are never changed.</p><h2>If it does not fit</h2><p>A scan of many pages can need more than 200 KB even at low quality. In that case we give you the smallest we can make and tell you. You can split the file, or remove pages first, and try again.</p>",
+   "faq": [
+    [
+     "Can any PDF be made smaller than 200 KB?",
+     "Not always. If a PDF is mostly photos we can usually get there. A PDF with hundreds of pages of text may already be above or below 200 KB no matter what, and we say so."
+    ]
+   ]
+  },
+  {
+   "slug": "reduce-word-file-size",
+   "parent": "compress-docs",
+   "preset": {
+    "level": "balanced"
+   },
+   "pill": "Reduce Word file size",
+   "title": "Reduce Word File Size Online (DOCX), Free and Private | AS Forge",
+   "desc": "Reduce Word File Size Online (DOCX), Free and Private. Shrinks the pictures inside; the file never leaves your device.",
+   "h1": "Reduce the size of a Word document.",
+   "intro": "Add your .docx and we shrink the large pictures inside. Your text and formatting stay exactly the same.",
+   "body": "<h2>Why is my Word file so big?</h2><p>Pictures pasted into Word keep their full camera size. Shrinking them is the quickest way to bring a .docx under an email limit, and the page looks the same on screen and in print.</p>",
+   "faq": [
+    [
+     "Will tracked changes and comments stay?",
+     "Yes. Only picture files inside the document are replaced. Everything else is copied across unchanged."
+    ]
+   ]
+  },
+  {
+   "slug": "reduce-powerpoint-size",
+   "parent": "compress-docs",
+   "preset": {
+    "level": "balanced"
+   },
+   "pill": "Reduce PowerPoint size",
+   "title": "Reduce PowerPoint File Size Online (PPTX), Free and Private | AS Forge",
+   "desc": "Reduce PowerPoint File Size Online (PPTX), Free and Private. Shrinks the pictures inside; the file never leaves your device.",
+   "h1": "Make a PowerPoint file smaller.",
+   "intro": "Add your .pptx and we shrink the big pictures on your slides. Animations, notes and layout stay the same.",
+   "body": "<h2>Why are PowerPoint files huge?</h2><p>Photos on slides are usually many times bigger than the screen they are shown on. Re-compressing them brings a presentation down to a size you can email, with the slides looking the same.</p>",
+   "faq": [
+    [
+     "Do animations and speaker notes survive?",
+     "Yes. Only picture files are replaced. Slides, animations, notes and transitions are copied exactly."
+    ]
+   ]
+  },
+  {
+   "slug": "upscale-image-4x",
+   "parent": "upscale-image",
+   "preset": {
+    "factor": 4,
+    "sharpness": "medium"
+   },
+   "pill": "Enlarge 4x",
+   "title": "Enlarge Image 4x Online, Free and Private | AS Forge",
+   "desc": "Make a picture four times bigger with smooth scaling and sharpening. Free and private; the picture never leaves your device.",
+   "h1": "Enlarge a picture 4x.",
+   "intro": "4x is already selected below. Add your picture and download the larger version.",
+   "body": "<h2>What to expect at 4x</h2><p>Logos, screenshots and simple graphics look great at 4x. Photos get larger and crisper but also softer, because 4x means three out of every four pixels are new. For photos, 2x often looks better.</p>",
+   "faq": [
+    [
+     "Why does my photo look soft at 4x?",
+     "At 4x most pixels are estimated. Try 2x, or Strong sharpness, for a crisper result."
+    ]
+   ]
+  },
+  {
+   "slug": "increase-image-resolution",
+   "parent": "upscale-image",
+   "preset": {
+    "factor": 2,
+    "sharpness": "medium"
+   },
+   "pill": "Increase resolution 2x",
+   "title": "Increase Image Resolution Online, Free and Private | AS Forge",
+   "desc": "Increase the pixel size of a picture 2x with smooth scaling and sharpening. Free and private.",
+   "h1": "Increase the resolution of a picture.",
+   "intro": "2x is selected below. Add a picture to double its width and height with extra sharpness.",
+   "body": "<h2>Resolution means pixel size</h2><p>Making a picture 2x doubles its width and height. That is useful for printing, for web banners and for forms that ask for a minimum size. It does not add real detail, but it gives you a clean, sharp larger copy.</p>",
+   "faq": [
+    [
+     "Will 2x make it print better?",
+     "It gives you more pixels to print with, and sharper edges. Detail that was never captured cannot be added."
+    ]
+   ]
+  },
+  {
+   "slug": "compress-video-for-whatsapp",
+   "parent": "compress-video",
+   "preset": {
+    "targetMB": 16
+   },
+   "pill": "Video for WhatsApp",
+   "title": "Compress Video for WhatsApp (16 MB), Free and Private | AS Forge",
+   "desc": "Compress Video for WhatsApp (16 MB), Free and Private. Free, private; the video never leaves your device.",
+   "h1": "Compress a video for WhatsApp.",
+   "intro": "The 16 MB limit is already set below. Add your video and we make it fit.",
+   "body": "<h2>WhatsApp video limit</h2><p>WhatsApp sends videos up to about 16 MB as normal videos. Anything bigger is refused or heavily recompressed by the app, and it often looks worse. Fitting your video under 16 MB yourself lets you control the quality.</p><h2>How long can the video be?</h2><p>At 16 MB, a 1 minute video can stay at about 720p. At 5 minutes, expect 360p to 480p.</p>",
+   "faq": [
+    [
+     "What is the WhatsApp video size limit?",
+     "About 16 MB for a normal video message. Documents can be larger, but then the video is sent as a file."
+    ]
+   ]
+  },
+  {
+   "slug": "compress-video-for-email",
+   "parent": "compress-video",
+   "preset": {
+    "targetMB": 25
+   },
+   "pill": "Video for email",
+   "title": "Compress Video for Email (25 MB), Free and Private | AS Forge",
+   "desc": "Compress Video for Email (25 MB), Free and Private. Free, private; the video never leaves your device.",
+   "h1": "Compress a video to send by email.",
+   "intro": "25 MB is selected below, the usual attachment limit. Add your video and we make it fit.",
+   "body": "<h2>Email attachment limits</h2><p>Gmail and Outlook cap attachments at about 25 MB, and some work email systems allow less. Aim a bit lower than the limit, because email adds overhead to attachments.</p>",
+   "faq": [
+    [
+     "Is 25 MB the limit for every email service?",
+     "Gmail and Outlook use about 25 MB. Some company systems use 10 MB or less, so check with the receiver or use the 10 MB button."
+    ]
+   ]
+  },
+  {
+   "slug": "compress-video-to-10mb",
+   "parent": "compress-video",
+   "preset": {
+    "targetMB": 10
+   },
+   "pill": "Video under 10 MB",
+   "title": "Compress Video to 10 MB, Free and Private | AS Forge",
+   "desc": "Compress Video to 10 MB, Free and Private. Free, private; the video never leaves your device.",
+   "h1": "Compress a video to under 10 MB.",
+   "intro": "10 MB is selected below. Add your video to shrink it to fit.",
+   "body": "<h2>Getting a video under 10 MB</h2><p>10 MB is a common limit for chat apps, forms and some email systems. For video longer than about a minute, choose 480p and expect a softer picture.</p>",
+   "faq": [
+    [
+     "How long can a 10 MB video be?",
+     "At 720p you get roughly 40 to 60 seconds. At 480p, about 2 minutes."
+    ]
+   ]
+  },
+  {
+   "slug": "upscale-video-to-4k",
+   "parent": "enhance-video",
+   "preset": {
+    "outH": 2160,
+    "sharpness": "medium"
+   },
+   "pill": "Video to 4K",
+   "title": "Upscale Video to 4K Online, Free and Private | AS Forge",
+   "desc": "Upscale Video to 4K Online, Free and Private. Free, private; the video never leaves your device.",
+   "h1": "Upscale a video to 4K.",
+   "intro": "4K is selected below. Add your video to enlarge and sharpen it.",
+   "body": "<h2>4K from a smaller video</h2><p>Enlarging to 4K gives a bigger, sharper looking video, but it cannot add real detail. 4K needs a strong computer: on weaker graphics the recording can drop frames, so try 1080p first.</p>",
+   "faq": [
+    [
+     "Will my 1080p video look like real 4K?",
+     "It will look bigger and crisper than a plain enlargement, but not like footage shot in 4K."
+    ]
+   ]
+  },
+  {
+   "slug": "upscale-video-to-1080p",
+   "parent": "enhance-video",
+   "preset": {
+    "outH": 1080,
+    "sharpness": "medium"
+   },
+   "pill": "Video to 1080p",
+   "title": "Upscale Video to 1080p Full HD Online, Free | AS Forge",
+   "desc": "Upscale Video to 1080p Full HD Online, Free. Free, private; the video never leaves your device.",
+   "h1": "Upscale a video to 1080p.",
+   "intro": "1080p is selected below. Add a smaller video to enlarge and sharpen it.",
+   "body": "<h2>Raise 480p and 720p video to Full HD</h2><p>Old phone clips and downloaded videos are often 480p or 720p. Enlarging to 1080p with sharpening makes them look better on a big screen. It runs well on most laptops.</p>",
+   "faq": [
+    [
+     "Does 1080p run on a laptop without a graphics card?",
+     "Usually yes. It may be a little slower, and a 4K output is the real strain."
+    ]
+   ]
+  },
+  {
+   "slug": "instagram-reel-maker",
+   "parent": "video-templates",
+   "preset": {
+    "shape": "tall",
+    "fit": "blur"
+   },
+   "pill": "Instagram Reel maker",
+   "title": "Instagram Reel Maker Online: Fit Video to 9:16, Free | AS Forge",
+   "desc": "Instagram Reel Maker Online: Fit Video to 9:16, Free. Free, private; the video never leaves your device.",
+   "h1": "Make a video for Instagram Reels.",
+   "intro": "The 9:16 shape is already set below, with a blurred background so nothing is cut off.",
+   "body": "<h2>The Reel shape</h2><p>Reels use a tall 1080 by 1920 picture. A landscape clip would show black bars, so we offer Fill (crop), or a blurred copy of your clip as the background, which looks professional.</p>",
+   "faq": [
+    [
+     "What size is an Instagram Reel?",
+     "1080 by 1920 pixels, 9:16. That is what this template makes."
+    ]
+   ]
+  },
+  {
+   "slug": "youtube-shorts-maker",
+   "parent": "video-templates",
+   "preset": {
+    "shape": "tall",
+    "fit": "cover"
+   },
+   "pill": "YouTube Shorts maker",
+   "title": "YouTube Shorts Maker Online: Crop Video to 9:16, Free | AS Forge",
+   "desc": "YouTube Shorts Maker Online: Crop Video to 9:16, Free. Free, private; the video never leaves your device.",
+   "h1": "Make a video for YouTube Shorts.",
+   "intro": "9:16 is set below with crop to fill. Add your clip, trim it and add a title.",
+   "body": "<h2>Shorts rules</h2><p>Shorts are vertical videos up to 3 minutes. Use the start and end boxes to trim your clip, add a title for the first few seconds, and download the 1080 by 1920 video.</p>",
+   "faq": [
+    [
+     "How long can a Short be?",
+     "Up to 3 minutes. Trim your clip with the start and end boxes."
+    ]
+   ]
+  },
+  {
+   "slug": "photo-slideshow-maker",
+   "parent": "video-templates",
+   "preset": {
+    "tab": "slides",
+    "shape": "wide",
+    "look": "none"
+   },
+   "pill": "Photo slideshow maker",
+   "title": "Photo Slideshow Maker with Music, Free and Private | AS Forge",
+   "desc": "Photo Slideshow Maker with Music, Free and Private. Free, private; the video never leaves your device.",
+   "h1": "Turn photos into a slideshow video.",
+   "intro": "Slideshow mode is already open below. Choose your photos, add music if you like, and start.",
+   "body": "<h2>A slideshow in a minute</h2><p>Pick your photos in order, set the seconds per picture, keep the slow zoom and smooth fade, and add music. The slideshow is recorded into one video you can share anywhere.</p>",
+   "faq": [
+    [
+     "How many photos can I use?",
+     "Up to 40 at a time."
     ]
    ]
   }

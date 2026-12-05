@@ -1,0 +1,36 @@
+<div class="tl" id="tl" data-preset='__PRESET__' data-vmode="enhance">
+<p class="hint warn" id="unsup" hidden>This tool needs a recent Google Chrome, Edge or Firefox on a computer or Android phone. Your browser cannot record video here.</p>
+<div class="tl-grid" id="work">
+<div class="vcol">
+<label class="dz" id="dz" for="file" tabindex="0" role="button" aria-label="Choose a video">
+<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="10" width="30" height="28" rx="5" stroke="#19E8FF" stroke-width="2.2"/><path d="M35 20l8-5v18l-8-5z" stroke="#FFC53D" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 19l8 5-8 5z" fill="#FF3DCB"/></svg>
+<strong>Drop a video here</strong>
+<span>or tap to choose one from your phone or computer.</span>
+<small>MP4, MOV, WebM. One video at a time.</small>
+<em class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg> Your video never leaves this device</em>
+</label>
+<input id="file" class="vh" type="file" accept="video/*">
+
+<div class="vstage" id="stage" hidden><video id="pv" controls playsinline muted preload="metadata"></video></div>
+<p class="hint" id="meta" role="status"></p>
+</div>
+<aside class="tl-opts" aria-label="Settings">
+<h2 class="hd">Settings</h2>
+<label class="fld">Output size<select data-opt="outH" ><option value="0" selected>Same as the original</option><option value="720">720p HD</option><option value="1080">1080p Full HD</option><option value="1440">1440p</option><option value="2160">4K (needs a strong computer)</option></select></label><label class="fld">Sharpness<select data-opt="sharpness" data-str="1"><option value="medium" selected>Medium</option><option value="light">Light</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label class="fld">Clean up grain and noise<select data-opt="denoise" ><option value="light" selected>Light</option><option value="off">Off</option><option value="strong">Strong</option></select></label><label class="fld">Look<select data-opt="look" ><option value="none" selected>No filter</option><option value="vivid">Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinematic">Cinematic</option><option value="bw">Black and white</option><option value="fade">Soft fade</option></select></label>
+<label class="fld">Brightness <output data-for="e-br" data-suffix="">0</output><input id="e-br" type="range" min="-30" max="30" value="0" data-opt="bright"></label>
+<label class="fld">Contrast <output data-for="e-ct" data-suffix="">0</output><input id="e-ct" type="range" min="-30" max="30" value="0" data-opt="contrast"></label>
+<label class="fld">Colour <output data-for="e-sa" data-suffix="">0</output><input id="e-sa" type="range" min="-50" max="50" value="0" data-opt="sat"></label>
+<label class="chk"><input type="checkbox" data-opt="mute"> Remove the sound</label>
+<p class="hint">This is sharp enlarging and clean-up on your graphics chip, not AI. It makes video bigger and crisper but cannot invent detail.</p>
+</aside>
+<div class="res-wrap">
+<p class="hint" id="est" role="status"></p>
+<p class="hint">Enhancing records in real time, so a 2 minute video takes about 2 minutes. Keep this tab open and visible.</p>
+<div class="sum-btns" style="justify-content:flex-start"><button type="button" class="btn pri" id="go" disabled>Start</button><button type="button" class="btn" id="stop" hidden>Cancel</button></div>
+<div class="vprog" id="prog" hidden><div class="vbar"><i id="bar"></i></div><p id="pt" role="status"></p></div>
+<div class="pdf-out" id="result" hidden style="flex-direction:column;align-items:stretch"><video id="rv" controls playsinline style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video><div style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div id="rtext" role="status"></div><a class="btn pri" id="dl" href="#">Download video</a></div></div>
+</div>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+<noscript><p class="nojs">This tool needs JavaScript. Please turn it on in your browser.</p></noscript>
+</div>
