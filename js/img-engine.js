@@ -461,6 +461,39 @@
     }
     return out;
   }
+
+  /* ---------- Stage-1 quality upgrades ---------- */
+  function area(src, sw, sh, dw, dh) { /* exact area-average downsample of RGBA bytes -> float RGB */
+    var sx = sw / dw, sy = sh / dh, tmp = new Float32Array(dw * sh * 3), out = new Float32Array(dw * dh * 3), x, y, i, j, a, b, w, r, g, bl, p;
+    for (y = 0; y < sh; y++) for (x = 0; x < dw; x++) {
+      a = x * sx; b = a + sx; r = g = bl = 0;
+      for (i = Math.floor(a); i < Math.min(sw, Math.ceil(b)); i++) { w = Math.min(b, i + 1) - Math.max(a, i); p = (y * sw + i) * 4; r += src[p] * w; g += src[p + 1] * w; bl += src[p + 2] * w; }
+      p = (y * dw + x) * 3; tmp[p] = r / sx; tmp[p + 1] = g / sx; tmp[p + 2] = bl / sx;
+    }
+    for (x = 0; x < dw; x++) for (y = 0; y < dh; y++) {
+      a = y * sy; b = a + sy; r = g = bl = 0;
+      for (j = Math.floor(a); j < Math.min(sh, Math.ceil(b)); j++) { w = Math.min(b, j + 1) - Math.max(a, j); p = (j * dw + x) * 3; r += tmp[p] * w; g += tmp[p + 1] * w; bl += tmp[p + 2] * w; }
+      p = (y * dw + x) * 3; out[p] = r / sy; out[p + 1] = g / sy; out[p + 2] = bl / sy;
+    }
+    return out;
+  }
+  function lanczosF(src, sw, sh, dw, dh) { /* Lanczos3 on float RGB (signed values allowed) */
+    var wx = weights(sw, dw), wy = weights(sh, dh), tmp = new Float32Array(dw * sh * 3), out = new Float32Array(dw * dh * 3), x, y, k, c, o, a;
+    for (y = 0; y < sh; y++) for (x = 0; x < dw; x++) { o = (y * dw + x) * 3; for (c = 0; c < 3; c++) { a = 0; for (k = 0; k < 6; k++) a += wx.wt[x * 6 + k] * src[(y * sw + wx.idx[x * 6 + k]) * 3 + c]; tmp[o + c] = a; } }
+    for (y = 0; y < dh; y++) for (x = 0; x < dw; x++) { o = (y * dw + x) * 3; for (c = 0; c < 3; c++) { a = 0; for (k = 0; k < 6; k++) a += wy.wt[y * 6 + k] * tmp[(wy.idx[y * 6 + k] * dw + x) * 3 + c]; out[o + c] = a; } }
+    return out;
+  }
+  /* iterative back-projection: makes the enlarged picture agree with the original pixels, which restores real edge detail without halos */
+  function backproject(U, tw, th, S, W, H, iters, lam) {
+    var it, i, n = W * H, E = new Float32Array(n * 3), D, up, c, v;
+    for (it = 0; it < iters; it++) {
+      D = area(U, tw, th, W, H);
+      for (i = 0; i < n; i++) { E[i * 3] = S[i * 4] - D[i * 3]; E[i * 3 + 1] = S[i * 4 + 1] - D[i * 3 + 1]; E[i * 3 + 2] = S[i * 4 + 2] - D[i * 3 + 2]; }
+      D = null; up = lanczosF(E, W, H, tw, th);
+      for (i = 0; i < tw * th; i++) for (c = 0; c < 3; c++) { v = U[i * 4 + c] + lam * up[i * 3 + c]; U[i * 4 + c] = v < 0 ? 0 : v > 255 ? 255 : v; }
+      up = null;
+    }
+  }
   function blur1(src, w, h, r) { /* single plane box blur x3 */
     var cur = src, pass, x, y, d = r * 2 + 1;
     for (pass = 0; pass < 3; pass++) {
@@ -496,22 +529,28 @@
   }
   var PRESETS = { natural: { amt: 0.7, clar: 0.18 }, crisp: { amt: 1.1, clar: 0.3 }, ultra: { amt: 1.6, clar: 0.42 } };
   function enhance(img, w, h, o, say) {
-    var d = img.data, i, c, n = w * h, P = PRESETS[o.detail] || PRESETS.crisp, amt = P.amt, clar = P.clar, portrait = o.portrait ? 1 : 0;
+    var d = img.data, i, c, n = w * h, P = PRESETS[o.detail] || PRESETS.crisp, amt = P.amt * (o.amtScale == null ? 1 : o.amtScale), clar = P.clar * (o.amtScale == null ? 1 : o.amtScale), portrait = o.portrait ? 1 : 0;
     if (o.haze) { say('Removing haze…'); autoLevels(d); }
     say('Sharpening details…');
     var rs = w > 2600 ? 2 : 1, b = boxBlur(boxBlur(boxBlur(d, w, h, rs), w, h, rs), w, h, rs);
     var f = 4, sm = small(d, w, h, f), big = blur1(sm.L, sm.w, sm.h, Math.max(2, Math.round(Math.max(w, h) / f / 60)));
     var skin = portrait ? blur1(sm.K, sm.w, sm.h, 2) : null, bs = null;
     if (portrait) { say('Softening skin…'); bs = boxBlur(boxBlur(boxBlur(d, w, h, rs + 1), w, h, rs + 1), w, h, rs + 1); }
+    var ov = o.ringOv == null ? 10 : o.ringOv, rowB = [null, null, null], ringOn = ov >= 0;
+    function rowCopy(yy) { yy = yy < 0 ? 0 : yy >= h ? h - 1 : yy; return new Uint8ClampedArray(d.subarray(yy * w * 4, (yy + 1) * w * 4)); }
+    if (ringOn) { rowB[0] = rowCopy(-1); rowB[1] = rowCopy(0); rowB[2] = rowCopy(1); }
     for (var y = 0; y < h; y++) {
       var cy = y;
+      if (ringOn && y > 0) { rowB[0] = rowB[1]; rowB[1] = rowB[2]; rowB[2] = rowCopy(y + 1); }
       for (var x = 0; x < w; x++) {
         i = (y * w + x) * 4;
+        var ox = i - y * w * 4, xl = ox > 0 ? ox - 4 : ox, xr = ox < (w - 1) * 4 ? ox + 4 : ox, lo0 = [0, 0, 0], hi0 = [0, 0, 0];
+        if (ringOn) for (c = 0; c < 3; c++) { var mn = 255, mx = 0, rr, q2, rv; for (rr = 0; rr < 3; rr++) { q2 = rowB[rr]; rv = q2[xl + c]; if (rv < mn) mn = rv; if (rv > mx) mx = rv; rv = q2[ox + c]; if (rv < mn) mn = rv; if (rv > mx) mx = rv; rv = q2[xr + c]; if (rv < mn) mn = rv; if (rv > mx) mx = rv; } lo0[c] = mn - ov; hi0[c] = mx + ov; }
         var dl = 0.299 * (d[i] - b[i]) + 0.587 * (d[i + 1] - b[i + 1]) + 0.114 * (d[i + 2] - b[i + 2]), m = dl < 0 ? -dl : dl;
         var t = (m - 2) / 12; t = t < 0 ? 0 : t > 1 ? 1 : t; var ge = t * t * (3 - 2 * t), a = amt * (0.25 + 0.75 * ge);
         var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2], cl = clar * (lum - bil(big, sm.w, sm.h, x, cy, w, h)), sw = 1;
-        if (portrait) { var k = bil(skin, sm.w, sm.h, x, cy, w, h); k = k < 0 ? 0 : k > 1 ? 1 : k; sw = 1 - 0.55 * k * (1 - ge); a *= (1 - 0.5 * k * (1 - ge)); for (c = 0; c < 3; c++) { var base = d[i + c] * (1 - 0.5 * k * (1 - ge)) + bs[i + c] * (0.5 * k * (1 - ge)); var dd = a * (d[i + c] - b[i + c]); dd = dd < -45 ? -45 : dd > 45 ? 45 : dd; var v = base + dd + cl * 0.6; d[i + c] = v < 0 ? 0 : v > 255 ? 255 : v; } }
-        else { for (c = 0; c < 3; c++) { var dd2 = a * (d[i + c] - b[i + c]); dd2 = dd2 < -45 ? -45 : dd2 > 45 ? 45 : dd2; var v2 = d[i + c] + dd2 + cl; d[i + c] = v2 < 0 ? 0 : v2 > 255 ? 255 : v2; } }
+        if (portrait) { var k = bil(skin, sm.w, sm.h, x, cy, w, h); k = k < 0 ? 0 : k > 1 ? 1 : k; sw = 1 - 0.55 * k * (1 - ge); a *= (1 - 0.5 * k * (1 - ge)); for (c = 0; c < 3; c++) { var base = d[i + c] * (1 - 0.5 * k * (1 - ge)) + bs[i + c] * (0.5 * k * (1 - ge)); var dd = a * (d[i + c] - b[i + c]); dd = dd < -45 ? -45 : dd > 45 ? 45 : dd; var v = base + dd + cl * 0.6; if (ringOn) { if (v < lo0[c]) v = lo0[c]; else if (v > hi0[c]) v = hi0[c]; } d[i + c] = v < 0 ? 0 : v > 255 ? 255 : v; } }
+        else { for (c = 0; c < 3; c++) { var dd2 = a * (d[i + c] - b[i + c]); dd2 = dd2 < -45 ? -45 : dd2 > 45 ? 45 : dd2; var v2 = d[i + c] + dd2 + cl; if (ringOn) { if (v2 < lo0[c]) v2 = lo0[c]; else if (v2 > hi0[c]) v2 = hi0[c]; } d[i + c] = v2 < 0 ? 0 : v2 > 255 ? 255 : v2; } }
       }
     }
   }
@@ -534,7 +573,9 @@
       var src = x0.getImageData(0, 0, W, H);
       if (o.denoise) { say('Cleaning noise…'); denoise(src.data, W, H, 14); }
       say('Enlarging to ' + tw + '×' + th + '…');
-      var out = f === 1 ? src.data : lanczos(src.data, W, H, tw, th); src = null;
+      var srcD = src.data, out = f === 1 ? srcD : lanczos(srcD, W, H, tw, th);
+      if (f > 1 && o.backproject !== false && tw * th <= 12e6) { say('Restoring real detail…'); try { backproject(out, tw, th, srcD, W, H, o.bpIter || 3, o.bpLam == null ? 1 : o.bpLam); if (o.amtScale == null) o.amtScale = 0.5; } catch (e) { /* not enough memory on this device: skip this step */ } }
+      srcD = null; src = null;
       var img = new ImageData(out, tw, th);
       if (o.detail !== 'off') enhance(img, tw, th, o, say);
       var cv = makeCanvas(tw, th), cx = cv.getContext('2d'); if (mime === 'image/jpeg') { cx.fillStyle = '#fff'; cx.fillRect(0, 0, tw, th); var tmpc = makeCanvas(tw, th); tmpc.getContext('2d').putImageData(img, 0, 0); cx.drawImage(tmpc, 0, 0); } else cx.putImageData(img, 0, 0);

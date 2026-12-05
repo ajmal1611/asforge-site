@@ -513,7 +513,7 @@
    "title": "Image Upscaler to 4K: Enlarge and Sharpen Photos Free | AS Forge",
    "desc": "Enlarge pictures 2x, 4x or to 4K with Lanczos scaling, adaptive sharpening, haze removal and a portrait boost. Free, private, in your browser. Not AI, and we say so.",
    "h1": "Enlarge pictures to 4K, clear and sharp.",
-   "intro": "Make small pictures 2x, 4x or full 4K with high quality scaling, smart sharpening that avoids noise, optional haze removal and a portrait boost. It runs on your device. It is not AI, and we say so.",
+   "intro": "Make small pictures 2x, 4x or full 4K with high quality scaling, detail restoration by back-projection, halo-free sharpening, optional haze removal and a portrait boost. It runs on your device. It is not AI, and we say so.",
    "steps": [
     [
      "Add your pictures",
@@ -535,7 +535,7 @@
     ],
     [
      "Is this AI upscaling?",
-     "No, and we want to be honest about that. It uses high quality scaling plus an unsharp mask. It makes pictures bigger and crisper, but it cannot invent detail that was never in the picture."
+     "No, and we want to be honest about that. It uses high quality scaling, then a classic super-resolution step called iterative back-projection that makes the enlarged picture agree with your original pixels, then edge-aware sharpening that avoids halos. It makes pictures bigger and crisper, but it cannot invent detail that was never in the picture."
     ],
     [
      "Will it make faces clear and beautiful?",
