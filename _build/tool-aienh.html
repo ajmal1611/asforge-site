@@ -1,0 +1,40 @@
+<div class="tl" id="tl" data-preset='__PRESET__'>
+<p class="hint warn" id="unsup" hidden>This tool needs a recent Google Chrome, Edge, Firefox or Safari. Your browser cannot run it.</p>
+<p class="hint warn" id="missing" hidden>The AI files are not installed on this site yet, so this tool cannot start. Our normal <a href="/tools/upscale-image">Image Upscaler</a> works right now.</p>
+<div class="tl-grid" id="work">
+<div class="vcol">
+<label class="dz" id="dz" for="file" tabindex="0" role="button" aria-label="Choose a picture to enhance with AI">
+<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="5" stroke="#19E8FF" stroke-width="2.2"/><circle cx="17" cy="20" r="3.4" fill="#FFC53D"/><path d="M7 35l11-10 8 7 6-5 10 9" stroke="#7B61FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 6l1.4 3.2L40.6 10.6 37.4 12 36 15.2 34.6 12 31.4 10.6 34.6 9.2z" fill="#FF3DCB"/></svg>
+<strong>Drop a picture here</strong>
+<span>or tap to choose one. You can also paste with Ctrl+V.</span>
+<small>JPG, PNG, WebP. One picture at a time.</small>
+<em class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg> The AI runs on your device. Nothing is uploaded.</em>
+</label>
+<input id="file" class="vh" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp">
+<p class="hint" id="meta" role="status"></p>
+</div>
+<aside class="tl-opts" aria-label="Settings">
+<h2 class="hd">Settings</h2>
+<div class="chips" role="group" aria-label="Final size"><button type="button" class="chip" data-set="out=4">4x</button><button type="button" class="chip" data-set="out=2">2x</button><button type="button" class="chip" data-set="out=4k">To 4K (3840 px)</button></div>
+<input type="hidden" data-opt="out" value="4">
+<label class="fld">AI strength
+<select data-opt="mix"><option value="100" selected>Full (most detail)</option><option value="70">Balanced (looks more natural)</option><option value="45">Gentle (least change)</option></select></label>
+<label class="fld">Save as
+<select data-opt="format"><option value="png" selected>PNG (best quality)</option><option value="jpeg">JPG (smaller file)</option><option value="webp">WebP</option></select></label>
+<p class="hint">The first time, your browser downloads the AI (about 27 MB from this site). After that it is saved on your device and starts fast. Best for pictures up to about 1600 x 1200 pixels.</p>
+</aside>
+<div class="res-wrap">
+<div class="sum-btns" style="justify-content:flex-start"><button type="button" class="btn pri" id="go" disabled>Enhance with AI</button><button type="button" class="btn" id="stop" hidden>Cancel</button></div>
+<div class="vprog" id="prog" hidden><div class="vbar"><i id="bar"></i></div><p id="pt" role="status"></p></div>
+<p class="hint" id="badge" role="status" hidden></p>
+<div class="pdf-out" id="result" hidden style="flex-direction:column;align-items:stretch">
+<div class="cmp-box" id="cbox"><img id="ca" alt="Original picture"><img id="cb" alt="AI enhanced picture"><span class="cmp-line" id="cline"></span><span class="cmp-tag l">Original</span><span class="cmp-tag r">AI enhanced</span></div>
+<input id="cr" type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after">
+<div style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div id="rtext" role="status"></div><a class="btn pri" id="dl" href="#">Download picture</a></div>
+</div>
+</div>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+<p class="hint" style="margin-top:14px">AI model: Real-ESRGAN (BSD-3-Clause licence). Runs with ONNX Runtime Web (MIT licence). Both are served from this site.</p>
+<noscript><p class="nojs">This tool needs JavaScript. Please turn it on in your browser.</p></noscript>
+</div>

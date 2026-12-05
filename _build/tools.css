@@ -213,3 +213,4 @@ a.tcard:hover .ic{transform:translateZ(54px) scale(1.08) rotate(-4deg)}
 .cmp-t th,.cmp-t td{padding:12px 14px;border:1px solid rgba(120,180,255,.22);text-align:left;vertical-align:top;color:#C5D2EC}
 .cmp-t thead th{color:#E6F0FF;background:rgba(16,24,50,.7)}.cmp-t tbody th{color:#E6F0FF;font-weight:600;white-space:nowrap}
 .aicard h2.hd{font-size:19px!important;line-height:1.25}
+#badge{margin-top:10px}

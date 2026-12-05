@@ -560,6 +560,7 @@
    ],
    "guide": "<h2>How to enlarge a picture without it falling apart</h2><p>When you scale a picture up, the computer has to guess the new pixels. Enlarging in several smaller steps gives smoother edges than one big jump. Then a gentle sharpening pass brings back crispness at edges. That is what this tool does, step by step, inside your browser.</p><h2>Choosing a factor</h2><ul><li><b>2x</b> is the safe choice and looks very natural.</li><li><b>3x and 4x</b> work best on simple pictures, logos and screenshots. Photos start to look soft.</li></ul><h2>Honest limits</h2><p>Real AI upscalers invent plausible detail using large models, and they need a strong graphics card or a server. This tool does not, so it stays private and instant. If you need AI detail, an AI upscaler on a GPU will do better on faces and photos.</p>",
    "related": [
+    "ai-enhance",
     "resize-image",
     "compress-image",
     "image-to-pdf"
@@ -572,6 +573,88 @@
     "/js/tool-files.js"
    ],
    "verb": "Enlarge"
+  },
+  {
+   "slug": "ai-enhance",
+   "name": "AI Photo Enhancer",
+   "cat": "image",
+   "color": "#FF3DCB",
+   "status": "live",
+   "short": "Real AI makes small, blurry photos 4x bigger and clearer. Runs on your device, nothing is uploaded.",
+   "keywords": [
+    "ai photo enhancer",
+    "ai image upscaler",
+    "ai upscale free",
+    "enhance photo ai",
+    "real-esrgan online",
+    "upscale image ai no upload",
+    "private ai image upscaler",
+    "make blurry photo clear ai",
+    "ai 4k upscaler"
+   ],
+   "title": "Free AI Photo Enhancer and 4x Upscaler, Private, No Upload | AS Forge",
+   "desc": "Make small or blurry photos 4x bigger with real AI (Real-ESRGAN). It runs on your own device, so your picture is never uploaded. Free, no account.",
+   "h1": "Real AI photo enhancer. Free, and it never uploads your picture.",
+   "intro": "Most online AI upscalers send your photo to a server. This one does not. The AI model runs inside your browser, on your own graphics chip, so your picture stays on your device. It makes small, soft or blocky pictures up to 4x bigger with believable detail.",
+   "steps": [
+    [
+     "Add your picture",
+     "Drop a JPG, PNG or WebP. Pictures up to about 1600 x 1200 pixels work best."
+    ],
+    [
+     "Choose the size",
+     "Pick 4x, 2x or To 4K, and how strong the AI should be."
+    ],
+    [
+     "Enhance and compare",
+     "Wait while the AI works. Slide to compare before and after, then download."
+    ]
+   ],
+   "faq": [
+    [
+     "Is my picture uploaded anywhere?",
+     "No. The AI runs in your browser on your own device. The only thing downloaded is the AI model itself, from this site, once. Your picture never leaves your device."
+    ],
+    [
+     "Is it really free?",
+     "Yes. There is no account, no watermark and no limit from us. It uses your own device, so it costs us nothing to run."
+    ],
+    [
+     "How long does it take?",
+     "With a graphics chip in Chrome or Edge, a small picture takes seconds to about a minute. On a processor only, expect several minutes. A progress bar shows the time left, and you can cancel."
+    ],
+    [
+     "Why is the first run slower?",
+     "The first time, your browser downloads the AI, about 27 MB, from this site. It is then saved on your device, so later runs start much faster."
+    ],
+    [
+     "Will it make faces look fake?",
+     "The AI adds believable detail, and faces usually look clearer. Like all AI enlargers it can invent detail that was not in the original, and it may smooth skin. Use the Balanced or Gentle strength for a more natural look, and keep your original."
+    ],
+    [
+     "Is this the same as face restoration?",
+     "No. This model improves whole pictures. It does not rebuild a badly blurred face the way dedicated face restoration models can. It will not make a stranger's face from a few pixels, and we do not want you to expect that."
+    ],
+    [
+     "Which browsers work?",
+     "Recent Chrome and Edge on a computer are fastest because they can use your graphics chip. Safari 26, recent Firefox and many Android phones can also run it. Other browsers use the slower processor mode."
+    ],
+    [
+     "What if my picture is very large?",
+     "Large pictures are already sharp, so AI is not needed. Pictures over about 2 megapixels are reduced to fit before the AI runs. Use our normal Image Upscaler for big pictures."
+    ]
+   ],
+   "guide": "<h2>What this AI does</h2><p>The tool uses Real-ESRGAN, a well known open source model for enlarging pictures. It looks at small patches of your photo and predicts how the sharp version would look, so edges, hair, fabric and text become cleaner instead of just bigger and blurrier. Everything runs on your own device, using WebGPU when your browser has it.</p><h2>How it compares with our normal Image Upscaler</h2><p>The normal Image Upscaler uses classic maths. It is instant and good for large pictures, but it cannot add detail that is missing. This AI tool can add believable detail to small or soft pictures, but it is slower and it can invent detail. Try both and keep the one you like.</p><h2>Tips for a natural result</h2><p>Use Balanced strength for portraits. Start from the best copy you have, not a screenshot of a screenshot. Pictures that are already large and sharp gain little. If a result looks too smooth, lower the AI strength.</p><h2>Honest limits</h2><p>AI can change fine detail such as skin texture, small text or patterns. Do not use an AI enlargement as evidence or where exact detail matters. Very small faces cannot be rebuilt reliably. Your original file is never changed.</p>",
+   "related": [
+    "upscale-image",
+    "enhance-video",
+    "resize-image"
+   ],
+   "ui": "tool-aienh.html",
+   "scripts": [
+    "/js/tool-aienh.js"
+   ],
+   "verb": "Enhance"
   },
   {
    "slug": "resize-image",
@@ -736,11 +819,11 @@
   },
   {
    "slug": "ai-upscaler",
-   "name": "AI Photo and Video Upscaler (free GPU)",
+   "name": "AI Video and Face Notebook (advanced)",
    "cat": "image",
    "color": "#7B61FF",
    "status": "live",
-   "short": "Real AI upscaling to 4K with face restoration, using a free Google Colab or Kaggle GPU.",
+   "short": "Advanced: GPU notebook for AI video and face restoration. Needs a Google account. For photos use the AI Photo Enhancer.",
    "keywords": [
     "ai upscaler",
     "ai image upscaler",
@@ -797,6 +880,7 @@
    ],
    "guide": "<h2>When to use the AI notebook</h2><p>Use it when a face is small or blurry, when an old photo needs restoring, or when you want believable detail instead of just a bigger picture. For quick jobs and private files, use our browser Image Upscaler instead.</p><h2>What is inside</h2><p>The notebook installs Real-ESRGAN for the whole picture and GFPGAN for faces, enlarges to 4K, and for videos it processes each frame and puts the sound back with FFmpeg.</p><h2>Honest limits</h2><p>Free GPU sessions are limited, long videos are slow, and AI can change how a face looks. Keep your original files.</p>",
    "related": [
+    "ai-enhance",
     "upscale-image",
     "enhance-video",
     "video-templates"
@@ -1490,6 +1574,46 @@
     [
      "Can it fix an out-of-focus photo?",
      "It can improve it, but real focus blur is lost detail that cannot be recovered without an AI model."
+    ]
+   ]
+  },
+  {
+   "slug": "ai-image-upscaler",
+   "parent": "ai-enhance",
+   "pill": "AI image upscaler",
+   "title": "AI Image Upscaler Free, Runs On Your Device, No Upload | AS Forge",
+   "desc": "Free AI image upscaler that runs in your browser. Make small pictures 4x bigger with real AI. Private: nothing is uploaded.",
+   "h1": "Free AI image upscaler.",
+   "intro": "4x is already selected. Add a small or blurry picture and let the AI enlarge it on your own device.",
+   "preset": {
+    "out": "4",
+    "mix": "100"
+   },
+   "body": "<h2>An AI upscaler without the upload</h2><p>Most AI upscalers are websites that send your picture to a server. This one runs the AI model inside your browser, so your picture stays on your device. It is free, with no account and no watermark.</p><h2>What to expect</h2><p>Soft, small and blocky pictures usually gain the most. Large, sharp pictures gain little. The first run downloads the AI once, about 27 MB.</p>",
+   "faq": [
+    [
+     "Is the AI upscaler really private?",
+     "Yes. The AI runs on your device. Your picture is never uploaded."
+    ]
+   ]
+  },
+  {
+   "slug": "ai-photo-enhancer-to-4k",
+   "parent": "ai-enhance",
+   "pill": "AI to 4K",
+   "title": "AI Upscale Photo To 4K Free, Private In Your Browser | AS Forge",
+   "desc": "Use real AI to enlarge a photo to 4K (3840 px) in your browser. Free, private, no upload and no account.",
+   "h1": "AI upscale a photo to 4K.",
+   "intro": "To 4K is already selected. Add a picture and the AI will enlarge it to 3840 pixels on its long side.",
+   "preset": {
+    "out": "4k",
+    "mix": "100"
+   },
+   "body": "<h2>Getting a photo to 4K with AI</h2><p>The AI first enlarges your picture 4x, then the result is scaled to 3840 pixels on the long side. A small photo gets the most benefit. A picture that is already 4K or bigger does not need this.</p><h2>Tips</h2><p>Use Balanced strength for faces. The AI can invent fine detail, so keep your original.</p>",
+   "faq": [
+    [
+     "What size is 4K?",
+     "Here, 4K means 3840 pixels on the long side. The other side keeps your picture's shape."
     ]
    ]
   }
