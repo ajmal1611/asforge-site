@@ -510,10 +510,10 @@
     "ai photo enhancer",
     "unblur photo"
    ],
-   "title": "Image Upscaler: Enlarge Photos 2x, 3x, 4x Online, Free | AS Forge",
-   "desc": "Make small pictures bigger and crisper, 2x to 4x, with sharpening. Free, private, and your picture never leaves your device. Not AI, and we say so.",
-   "h1": "Make small pictures bigger and sharper.",
-   "intro": "Enlarge a picture 2x, 3x or 4x with smooth scaling and careful sharpening. It runs on your device, so nothing is uploaded. It is sharp enlarging, not AI.",
+   "title": "Image Upscaler to 4K: Enlarge and Sharpen Photos Free | AS Forge",
+   "desc": "Enlarge pictures 2x, 4x or to 4K with Lanczos scaling, adaptive sharpening, haze removal and a portrait boost. Free, private, in your browser. Not AI, and we say so.",
+   "h1": "Enlarge pictures to 4K, clear and sharp.",
+   "intro": "Make small pictures 2x, 4x or full 4K with high quality scaling, smart sharpening that avoids noise, optional haze removal and a portrait boost. It runs on your device. It is not AI, and we say so.",
    "steps": [
     [
      "Add your pictures",
@@ -536,6 +536,10 @@
     [
      "Is this AI upscaling?",
      "No, and we want to be honest about that. It uses high quality scaling plus an unsharp mask. It makes pictures bigger and crisper, but it cannot invent detail that was never in the picture."
+    ],
+    [
+     "Will it make faces clear and beautiful?",
+     "Portrait boost smooths skin gently, keeps eyes, lips and edges sharp, and removes haze. That is real improvement on ordinary photos, but it is not AI: it cannot rebuild a blurry face. For that, use our free AI notebook on Google Colab or Kaggle."
     ],
     [
      "How big can the result be?",
@@ -729,6 +733,77 @@
     "resize-image",
     "compress-pdf"
    ]
+  },
+  {
+   "slug": "ai-upscaler",
+   "name": "AI Photo and Video Upscaler (free GPU)",
+   "cat": "image",
+   "color": "#7B61FF",
+   "status": "live",
+   "short": "Real AI upscaling to 4K with face restoration, using a free Google Colab or Kaggle GPU.",
+   "keywords": [
+    "ai upscaler",
+    "ai image upscaler",
+    "face restoration",
+    "gfpgan colab",
+    "real-esrgan colab",
+    "upscale video to 4k ai",
+    "enhance face photo",
+    "free ai upscale"
+   ],
+   "title": "AI Photo and Video Upscaler to 4K with Face Restoration, Free | AS Forge",
+   "desc": "Real AI upscaling to 4K with face restoration for photos and videos, using a free Google Colab or Kaggle GPU notebook. Step by step, free.",
+   "h1": "Real AI upscaling to 4K, with faces restored.",
+   "intro": "For the best result, use a free GPU. Our notebook runs Real-ESRGAN and GFPGAN for you: sharper detail, clearer backgrounds and restored faces, up to 4K, for pictures and videos.",
+   "steps": [
+    [
+     "Open the notebook",
+     "Click the Colab button. It is free with a Google account."
+    ],
+    [
+     "Turn on the GPU",
+     "Choose a T4 GPU in the runtime settings."
+    ],
+    [
+     "Run and download",
+     "Run the cells, upload your files and download the 4K result."
+    ]
+   ],
+   "faq": [
+    [
+     "Are my files uploaded to AS Forge?",
+     "No. They go to your own Google Colab or Kaggle session. AS Forge never receives them. Our browser tools are the option where files never leave your device."
+    ],
+    [
+     "Is it really free?",
+     "Yes. Colab and Kaggle give free GPU time with a limit. Long videos can use it up quickly, so start short."
+    ],
+    [
+     "What does it do that the browser tools cannot?",
+     "It uses AI models. Real-ESRGAN adds believable detail and GFPGAN restores faces. The browser tools only enlarge and sharpen."
+    ],
+    [
+     "Can it upscale video to 4K?",
+     "Yes, frame by frame. It is slow on a free GPU: about 15 to 30 minutes for 30 seconds of video with face restoration. Turn face restoration off for about 3x faster results."
+    ],
+    [
+     "Will faces look fake?",
+     "GFPGAN can look smooth if used at full strength. The notebook has a strength setting. 0.3 to 0.5 keeps faces natural."
+    ],
+    [
+     "The notebook has an error. What do I do?",
+     "AI libraries change often. Tell us the error message and we will update the notebook."
+    ]
+   ],
+   "guide": "<h2>When to use the AI notebook</h2><p>Use it when a face is small or blurry, when an old photo needs restoring, or when you want believable detail instead of just a bigger picture. For quick jobs and private files, use our browser Image Upscaler instead.</p><h2>What is inside</h2><p>The notebook installs Real-ESRGAN for the whole picture and GFPGAN for faces, enlarges to 4K, and for videos it processes each frame and puts the sound back with FFmpeg.</p><h2>Honest limits</h2><p>Free GPU sessions are limited, long videos are slow, and AI can change how a face looks. Keep your original files.</p>",
+   "related": [
+    "upscale-image",
+    "enhance-video",
+    "video-templates"
+   ],
+   "ui": "tool-ai.html",
+   "scripts": [],
+   "verb": "Open"
   }
  ],
  "variants": [
@@ -1160,8 +1235,8 @@
    "slug": "upscale-image-4x",
    "parent": "upscale-image",
    "preset": {
-    "factor": 4,
-    "sharpness": "medium"
+    "size": "4",
+    "detail": "crisp"
    },
    "pill": "Enlarge 4x",
    "title": "Enlarge Image 4x Online, Free and Private | AS Forge",
@@ -1180,8 +1255,8 @@
    "slug": "increase-image-resolution",
    "parent": "upscale-image",
    "preset": {
-    "factor": 2,
-    "sharpness": "medium"
+    "size": "2",
+    "detail": "crisp"
    },
    "pill": "Increase resolution 2x",
    "title": "Increase Image Resolution Online, Free and Private | AS Forge",
@@ -1351,6 +1426,70 @@
     [
      "How many photos can I use?",
      "Up to 40 at a time."
+    ]
+   ]
+  },
+  {
+   "slug": "upscale-image-to-4k",
+   "parent": "upscale-image",
+   "preset": {
+    "size": "4k",
+    "detail": "crisp"
+   },
+   "pill": "Picture to 4K",
+   "title": "Upscale Image to 4K Online, Free and Private | AS Forge",
+   "desc": "Upscale Image to 4K Online, Free and Private. Free and private; the picture never leaves your device.",
+   "h1": "Upscale a picture to 4K.",
+   "intro": "To 4K is already selected below. Add a picture and we enlarge it to 3840 pixels on the long side, then sharpen it.",
+   "body": "<h2>What 4K means for a picture</h2><p>4K here means 3840 pixels on the long side, the size of a 4K screen. Pictures are enlarged with Lanczos scaling, then sharpened with an edge-aware filter so noise is not boosted. Turn on Remove haze for a flat or foggy photo.</p><h2>Honest limit</h2><p>A tiny picture enlarged to 4K will be bigger and cleaner but cannot gain detail it never had.</p>",
+   "faq": [
+    [
+     "Is 4K 3840 by 2160?",
+     "For a wide picture, yes. We set the long side to 3840 pixels and keep the shape, so a square picture becomes 3840 by 3840."
+    ]
+   ]
+  },
+  {
+   "slug": "enhance-portrait-photo",
+   "parent": "upscale-image",
+   "preset": {
+    "size": "2",
+    "detail": "crisp",
+    "portrait": true,
+    "haze": true
+   },
+   "pill": "Portrait photo enhancer",
+   "title": "Enhance Portrait Photo Online: Clearer Faces, Free | AS Forge",
+   "desc": "Enhance Portrait Photo Online: Clearer Faces, Free. Free and private; the picture never leaves your device.",
+   "h1": "Make a portrait clearer and nicer.",
+   "intro": "Portrait boost and haze removal are already on below. Add a photo of a person and download the improved version.",
+   "body": "<h2>What the portrait boost does</h2><p>It finds skin tones, softens skin gently while keeping eyes, lips, hair and edges sharp, removes haze and adds a little local contrast so the picture looks clear instead of foggy.</p><h2>Honest limit</h2><p>It is not AI face restoration. Very blurry or tiny faces cannot be rebuilt. For that, use our free AI notebook on a Colab or Kaggle GPU.</p>",
+   "faq": [
+    [
+     "Does it detect faces?",
+     "It detects skin tones, not faces, so skin-coloured backgrounds can be softened too. For group photos with many skin tones, it still looks natural."
+    ]
+   ]
+  },
+  {
+   "slug": "make-photo-clearer",
+   "parent": "upscale-image",
+   "preset": {
+    "size": "2",
+    "detail": "ultra",
+    "haze": true,
+    "denoise": true
+   },
+   "pill": "Make a photo clearer",
+   "title": "Make a Blurry or Foggy Photo Clearer Online, Free | AS Forge",
+   "desc": "Make a Blurry or Foggy Photo Clearer Online, Free. Free and private; the picture never leaves your device.",
+   "h1": "Make a foggy or soft photo clearer.",
+   "intro": "Haze removal, noise cleaning and Ultra detail are already on below. Add your photo and compare the result.",
+   "body": "<h2>Fixing soft, foggy pictures</h2><p>Foggy pictures lack contrast, and soft ones lack edge detail. We stretch the tones, sharpen only real edges so noise is not boosted, and add local contrast.</p><h2>Honest limit</h2><p>Real motion blur or out-of-focus blur cannot be fully undone by any browser tool. This makes the picture clearer, not perfect.</p>",
+   "faq": [
+    [
+     "Can it fix an out-of-focus photo?",
+     "It can improve it, but real focus blur is lost detail that cannot be recovered without an AI model."
     ]
    ]
   }

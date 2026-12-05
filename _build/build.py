@@ -355,7 +355,7 @@ def tool_page(t, v=None):
     head = (f'<section class="tw" style="padding-top:104px"><p class="crumb"><a href="/">Home</a> / <a href="/tools/">Free tools</a> / {e(t["name"])}</p>'
             f'<div class="mono r1" style="font-size:13px;letter-spacing:.12em;color:var(--a1);margin-bottom:14px">// FREE TOOL · {t["cat"].upper()}</div>'
             f'<h1 class="hd r2" style="margin:0 0 16px;font-weight:700;font-size:clamp(30px,4.6vw,56px);line-height:1.06;text-wrap:balance">{e(h1)}</h1>'
-            f'<p class="r3" style="margin:0 0 20px;max-width:720px;font-size:clamp(16px,1.7vw,19px);line-height:1.7;color:#C5D2EC">{e(intro)}</p>{TRUST}</section>')
+            f'<p class="r3" style="margin:0 0 20px;max-width:720px;font-size:clamp(16px,1.7vw,19px);line-height:1.7;color:#C5D2EC">{e(intro)}</p>{"" if t["slug"]=="ai-upscaler" else TRUST}</section>')
     soon_p = f'<p style="margin:18px 0 0;color:#93A4C7;font-size:15px">Coming soon: {soon}.</p>' if SOON else ''
     main = (f'<section class="tw" style="padding-top:26px">{ui}</section>'
             f'<section class="tw tw-sec"><h2 class="hd">How it works</h2><ol class="how">{steps}</ol></section>'

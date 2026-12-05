@@ -438,7 +438,83 @@
     for (i = 0; i < d.length; i += 4) for (c = 0; c < 3; c++) { v = d[i + c] + amount * (d[i + c] - b3[i + c]); d[i + c] = v < 0 ? 0 : v > 255 ? 255 : v; }
     ctx.putImageData(img, 0, 0);
   }
-  var SHARP = { off: 0, light: 0.6, medium: 1.0, strong: 1.6 };
+  /* ---------- pro enlarging (not AI): Lanczos resampling + adaptive detail + clarity + haze removal + portrait softening ---------- */
+  function lz(x) { if (x === 0) return 1; if (x <= -3 || x >= 3) return 0; var px = Math.PI * x; return 3 * Math.sin(px) * Math.sin(px / 3) / (px * px); }
+  function weights(sSize, dSize) {
+    var sc = dSize / sSize, idx = new Int32Array(dSize * 6), wt = new Float32Array(dSize * 6), i, k;
+    for (i = 0; i < dSize; i++) {
+      var c = (i + 0.5) / sc - 0.5, l = Math.floor(c) - 2, sum = 0;
+      for (k = 0; k < 6; k++) { var w = lz(l + k - c); wt[i * 6 + k] = w; sum += w; idx[i * 6 + k] = Math.min(sSize - 1, Math.max(0, l + k)); }
+      for (k = 0; k < 6; k++) wt[i * 6 + k] /= sum;
+    }
+    return { idx: idx, wt: wt };
+  }
+  function lanczos(src, sw, sh, dw, dh) {
+    var wx = weights(sw, dw), wy = weights(sh, dh), tmp = new Float32Array(dw * sh * 4), out = new Uint8ClampedArray(dw * dh * 4), x, y, k, c;
+    for (y = 0; y < sh; y++) for (x = 0; x < dw; x++) {
+      var o = (y * dw + x) * 4;
+      for (c = 0; c < 4; c++) { var a = 0; for (k = 0; k < 6; k++) a += wx.wt[x * 6 + k] * src[(y * sw + wx.idx[x * 6 + k]) * 4 + c]; tmp[o + c] = a; }
+    }
+    for (y = 0; y < dh; y++) for (x = 0; x < dw; x++) {
+      var o2 = (y * dw + x) * 4;
+      for (c = 0; c < 4; c++) { var b = 0; for (k = 0; k < 6; k++) b += wy.wt[y * 6 + k] * tmp[(wy.idx[y * 6 + k] * dw + x) * 4 + c]; out[o2 + c] = b; }
+    }
+    return out;
+  }
+  function blur1(src, w, h, r) { /* single plane box blur x3 */
+    var cur = src, pass, x, y, d = r * 2 + 1;
+    for (pass = 0; pass < 3; pass++) {
+      var t = new Float32Array(cur.length), o = new Float32Array(cur.length), acc;
+      for (y = 0; y < h; y++) { acc = 0; for (x = -r; x <= r; x++) acc += cur[y * w + Math.min(w - 1, Math.max(0, x))]; for (x = 0; x < w; x++) { t[y * w + x] = acc / d; acc += cur[y * w + Math.min(w - 1, x + r + 1)] - cur[y * w + Math.max(0, x - r)]; } }
+      for (x = 0; x < w; x++) { acc = 0; for (y = -r; y <= r; y++) acc += t[Math.min(h - 1, Math.max(0, y)) * w + x]; for (y = 0; y < h; y++) { o[y * w + x] = acc / d; acc += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } }
+      cur = o;
+    }
+    return cur;
+  }
+  function small(d, w, h, f) { /* luma + skin planes at 1/f scale */
+    var sw = Math.max(1, Math.floor(w / f)), sh = Math.max(1, Math.floor(h / f)), L = new Float32Array(sw * sh), K = new Float32Array(sw * sh), x, y, i, j;
+    for (y = 0; y < sh; y++) for (x = 0; x < sw; x++) {
+      var r = 0, g = 0, b = 0, n = 0;
+      for (j = 0; j < f; j += Math.max(1, f >> 1)) for (i = 0; i < f; i += Math.max(1, f >> 1)) { var q = (Math.min(h - 1, y * f + j) * w + Math.min(w - 1, x * f + i)) * 4; r += d[q]; g += d[q + 1]; b += d[q + 2]; n++; }
+      r /= n; g /= n; b /= n; L[y * sw + x] = 0.299 * r + 0.587 * g + 0.114 * b;
+      var cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b, cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+      K[y * sw + x] = (cb > 77 && cb < 127 && cr > 133 && cr < 173 && r > 60 && r > b) ? 1 : 0;
+    }
+    return { w: sw, h: sh, L: L, K: K };
+  }
+  function bil(p, pw, ph, x, y, w, h) { var fx = Math.min(pw - 1, Math.max(0, x * pw / w - 0.5)), fy = Math.min(ph - 1, Math.max(0, y * ph / h - 0.5)), x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(pw - 1, x0 + 1), y1 = Math.min(ph - 1, y0 + 1), tx = fx - x0, ty = fy - y0; return (p[y0 * pw + x0] * (1 - tx) + p[y0 * pw + x1] * tx) * (1 - ty) + (p[y1 * pw + x0] * (1 - tx) + p[y1 * pw + x1] * tx) * ty; }
+  function autoLevels(d) {
+    var hist = new Uint32Array(256), i, n = 0; for (i = 0; i < d.length; i += 4) { hist[(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0]++; n++; }
+    var lo = 0, hi = 255, a = 0; for (i = 0; i < 256; i++) { a += hist[i]; if (a > n * 0.004) { lo = i; break; } } a = 0; for (i = 255; i >= 0; i--) { a += hist[i]; if (a > n * 0.004) { hi = i; break; } }
+    if (hi - lo < 40) return; lo = Math.min(lo, 60); hi = Math.max(hi, 195); var sc = 255 / (hi - lo), lut = new Uint8ClampedArray(256); for (i = 0; i < 256; i++) lut[i] = (i - lo) * sc;
+    for (i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+  }
+  function denoise(d, w, h, t) { /* light edge-preserving blur */
+    var o = new Uint8ClampedArray(d), k = 1 / (t * t * 2), x, y, c, q, nb = [-4, 4, -w * 4, w * 4];
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { q = (y * w + x) * 4; for (c = 0; c < 3; c++) { var v = d[q + c], s = v, ws = 1, n; for (n = 0; n < 4; n++) { var u = d[q + nb[n] + c], df = u - v, wg = Math.exp(-df * df * k); s += u * wg; ws += wg; } o[q + c] = s / ws; } }
+    d.set(o);
+  }
+  var PRESETS = { natural: { amt: 0.7, clar: 0.18 }, crisp: { amt: 1.1, clar: 0.3 }, ultra: { amt: 1.6, clar: 0.42 } };
+  function enhance(img, w, h, o, say) {
+    var d = img.data, i, c, n = w * h, P = PRESETS[o.detail] || PRESETS.crisp, amt = P.amt, clar = P.clar, portrait = o.portrait ? 1 : 0;
+    if (o.haze) { say('Removing haze…'); autoLevels(d); }
+    say('Sharpening details…');
+    var rs = w > 2600 ? 2 : 1, b = boxBlur(boxBlur(boxBlur(d, w, h, rs), w, h, rs), w, h, rs);
+    var f = 4, sm = small(d, w, h, f), big = blur1(sm.L, sm.w, sm.h, Math.max(2, Math.round(Math.max(w, h) / f / 60)));
+    var skin = portrait ? blur1(sm.K, sm.w, sm.h, 2) : null, bs = null;
+    if (portrait) { say('Softening skin…'); bs = boxBlur(boxBlur(boxBlur(d, w, h, rs + 1), w, h, rs + 1), w, h, rs + 1); }
+    for (var y = 0; y < h; y++) {
+      var cy = y;
+      for (var x = 0; x < w; x++) {
+        i = (y * w + x) * 4;
+        var dl = 0.299 * (d[i] - b[i]) + 0.587 * (d[i + 1] - b[i + 1]) + 0.114 * (d[i + 2] - b[i + 2]), m = dl < 0 ? -dl : dl;
+        var t = (m - 2) / 12; t = t < 0 ? 0 : t > 1 ? 1 : t; var ge = t * t * (3 - 2 * t), a = amt * (0.25 + 0.75 * ge);
+        var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2], cl = clar * (lum - bil(big, sm.w, sm.h, x, cy, w, h)), sw = 1;
+        if (portrait) { var k = bil(skin, sm.w, sm.h, x, cy, w, h); k = k < 0 ? 0 : k > 1 ? 1 : k; sw = 1 - 0.55 * k * (1 - ge); a *= (1 - 0.5 * k * (1 - ge)); for (c = 0; c < 3; c++) { var base = d[i + c] * (1 - 0.5 * k * (1 - ge)) + bs[i + c] * (0.5 * k * (1 - ge)); var dd = a * (d[i + c] - b[i + c]); dd = dd < -45 ? -45 : dd > 45 ? 45 : dd; var v = base + dd + cl * 0.6; d[i + c] = v < 0 ? 0 : v > 255 ? 255 : v; } }
+        else { for (c = 0; c < 3; c++) { var dd2 = a * (d[i + c] - b[i + c]); dd2 = dd2 < -45 ? -45 : dd2 > 45 ? 45 : dd2; var v2 = d[i + c] + dd2 + cl; d[i + c] = v2 < 0 ? 0 : v2 > 255 ? 255 : v2; } }
+      }
+    }
+  }
   function upscale(file, o, say, onThumb) {
     say = say || function () {};
     var inType = file.type || '', bmp, W, H;
@@ -447,29 +523,26 @@
       bmp = b; W = b.width; H = b.height;
       if (onThumb) return thumb(bmp, 160).then(function (t) { onThumb(t); });
     }).then(function () { return supports('image/webp'); }).then(function (canWebp) {
-      var f = Math.max(1, Math.min(8, +o.factor || 2)), cap = 50e6, note = '';
-      if (W * f * H * f > cap) { var f2 = Math.floor(Math.sqrt(cap / (W * H)) * 100) / 100; if (f2 < 1.25) throw new Error('TOOBIG'); note = 'Made ' + f2 + 'x instead of ' + f + 'x so it fits in this browser.'; f = f2; }
+      var sz = String(o.size || o.factor || '2'), cap = 50e6, note = '', f;
+      if (sz === '4k') { var target = 3840, long = Math.max(W, H); f = long >= target ? 1 : target / long; if (f === 1) note = 'This picture is already 4K or bigger, so it was only cleaned and sharpened.'; }
+      else f = Math.max(1, Math.min(8, +sz || 2));
+      if (W * f * H * f > cap) { var f2 = Math.floor(Math.sqrt(cap / (W * H)) * 100) / 100; if (f2 < 1.1) throw new Error('TOOBIG'); note = 'Made ' + f2 + 'x instead of ' + (Math.round(f * 100) / 100) + 'x so it fits in this browser.'; f = f2; }
       var tw = Math.round(W * f), th = Math.round(H * f), fmt = o.format || 'auto', mime;
       if (fmt === 'jpeg') mime = 'image/jpeg'; else if (fmt === 'png') mime = 'image/png'; else if (fmt === 'webp') mime = canWebp ? 'image/webp' : 'image/jpeg';
       else mime = inType === 'image/png' ? 'image/png' : 'image/jpeg';
-      say('Enlarging…');
-      var cur = bmp, cw = W, ch = H, canvas = null, first = true;
-      while (cw < tw || ch < th) {
-        var nw = Math.min(tw, Math.round(cw * 1.6)), nh = Math.min(th, Math.round(ch * 1.6));
-        if (nw === cw && nh === ch) break;
-        var c2 = makeCanvas(nw, nh), x2 = c2.getContext('2d');
-        if (first && o.denoise) { try { x2.filter = 'blur(0.5px)'; } catch (e) {} }
-        x2.imageSmoothingQuality = 'high'; x2.drawImage(cur, 0, 0, cw, ch, 0, 0, nw, nh);
-        cur = c2; cw = nw; ch = nh; canvas = c2; first = false;
-      }
-      if (!canvas) canvas = render(bmp, tw, th, false);
-      var amt = SHARP[o.sharpness] != null ? SHARP[o.sharpness] : SHARP.medium;
-      if (amt > 0) { say('Sharpening…'); unsharp(canvas, amt, f >= 3 ? 2 : 1); }
-      if (mime === 'image/jpeg') { var c3 = makeCanvas(canvas.width, canvas.height), x3 = c3.getContext('2d'); x3.fillStyle = '#fff'; x3.fillRect(0, 0, c3.width, c3.height); x3.drawImage(canvas, 0, 0); canvas = c3; }
-      return toBlob(canvas, mime, Math.min(0.98, Math.max(0.5, +o.quality || 0.92))).then(function (blob) {
+      var c0 = makeCanvas(W, H), x0 = c0.getContext('2d', { willReadFrequently: true }); x0.drawImage(bmp, 0, 0);
+      var src = x0.getImageData(0, 0, W, H);
+      if (o.denoise) { say('Cleaning noise…'); denoise(src.data, W, H, 14); }
+      say('Enlarging to ' + tw + '×' + th + '…');
+      var out = f === 1 ? src.data : lanczos(src.data, W, H, tw, th); src = null;
+      var img = new ImageData(out, tw, th);
+      if (o.detail !== 'off') enhance(img, tw, th, o, say);
+      var cv = makeCanvas(tw, th), cx = cv.getContext('2d'); if (mime === 'image/jpeg') { cx.fillStyle = '#fff'; cx.fillRect(0, 0, tw, th); var tmpc = makeCanvas(tw, th); tmpc.getContext('2d').putImageData(img, 0, 0); cx.drawImage(tmpc, 0, 0); } else cx.putImageData(img, 0, 0);
+      say('Saving…');
+      return toBlob(cv, mime, Math.min(0.98, Math.max(0.5, +o.quality || 0.93))).then(function (blob) {
         var ext = EXT[mime] || 'jpg';
-        return { blob: blob, name: baseName(file.name) + '-' + (Math.round(f * 100) / 100) + 'x-' + canvas.width + 'x' + canvas.height + '.' + ext,
-          meta: { inW: W, inH: H, outW: canvas.width, outH: canvas.height, inSize: file.size, outSize: blob.size, mime: mime, kept: false, fits: true, note: note, colors: 0, q: 0, psnr: null, grow: true } };
+        return { blob: blob, name: baseName(file.name) + '-' + (sz === '4k' ? '4k' : (Math.round(f * 100) / 100) + 'x') + '-' + tw + 'x' + th + '.' + ext,
+          meta: { inW: W, inH: H, outW: tw, outH: th, inSize: file.size, outSize: blob.size, mime: mime, kept: false, fits: true, note: note, colors: 0, q: 0, psnr: null, grow: true } };
       });
     }).then(function (out) { if (bmp && bmp.close) bmp.close(); return out; }, function (e) { if (bmp && bmp.close) bmp.close(); throw e; });
   }

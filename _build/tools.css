@@ -198,3 +198,18 @@ a.tcard:hover .ic{transform:translateZ(54px) scale(1.08) rotate(-4deg)}
 .fld input[type=file]{font:500 14px Inter,sans-serif;color:#C5D2EC;width:100%}
 .fld input[type=text]::placeholder,.fld input[type=number]::placeholder{color:#6F82A8}
 .tl-grid{align-content:start}
+
+.mh{margin:6px 0 8px;font:700 14px Inter,sans-serif;color:#E6F0FF}
+.adv{border:1px solid rgba(120,180,255,.22);border-radius:12px;background:rgba(16,24,50,.4)}
+.adv>summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:15px;list-style:none;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between}
+.adv>summary::after{content:"+";font-size:20px;color:#19E8FF}.adv[open]>summary::after{content:"\2212"}
+.adv>summary::-webkit-details-marker{display:none}
+.advb{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.aigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.aicard{padding:20px;border:1px solid rgba(120,180,255,.3);border-radius:18px;background:rgba(16,24,50,.55)}
+.aicard .hd{font-size:18px;margin:0 0 8px}.aicard p{margin:0 0 12px;color:#C5D2EC;line-height:1.6}
+.aicompare{margin-top:26px;overflow-x:auto}.aicompare .hd{font-size:20px;margin:0 0 12px}
+.cmp-t{width:100%;border-collapse:collapse;min-width:560px;font-size:15px}
+.cmp-t th,.cmp-t td{padding:12px 14px;border:1px solid rgba(120,180,255,.22);text-align:left;vertical-align:top;color:#C5D2EC}
+.cmp-t thead th{color:#E6F0FF;background:rgba(16,24,50,.7)}.cmp-t tbody th{color:#E6F0FF;font-weight:600;white-space:nowrap}
+.aicard h2.hd{font-size:19px!important;line-height:1.25}

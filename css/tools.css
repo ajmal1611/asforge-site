@@ -198,3 +198,18 @@ a.tcard:hover .ic{transform:translateZ(54px) scale(1.08) rotate(-4deg)}
 .fld input[type=file]{font:500 14px Inter,sans-serif;color:var(--tx2);width:100%}
 .fld input[type=text]::placeholder,.fld input[type=number]::placeholder{color:var(--mu2)}
 .tl-grid{align-content:start}
+
+.mh{margin:6px 0 8px;font:700 14px Inter,sans-serif;color:var(--tx)}
+.adv{border:1px solid color-mix(in srgb,var(--ln) 22.0%,transparent);border-radius:12px;background:rgba(16,24,50,.4)}
+.adv>summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:15px;list-style:none;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between}
+.adv>summary::after{content:"+";font-size:20px;color:var(--a1)}.adv[open]>summary::after{content:"\2212"}
+.adv>summary::-webkit-details-marker{display:none}
+.advb{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.aigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.aicard{padding:20px;border:1px solid color-mix(in srgb,var(--ln) 30.0%,transparent);border-radius:18px;background:rgba(16,24,50,.55)}
+.aicard .hd{font-size:18px;margin:0 0 8px}.aicard p{margin:0 0 12px;color:var(--tx2);line-height:1.6}
+.aicompare{margin-top:26px;overflow-x:auto}.aicompare .hd{font-size:20px;margin:0 0 12px}
+.cmp-t{width:100%;border-collapse:collapse;min-width:560px;font-size:15px}
+.cmp-t th,.cmp-t td{padding:12px 14px;border:1px solid color-mix(in srgb,var(--ln) 22.0%,transparent);text-align:left;vertical-align:top;color:var(--tx2)}
+.cmp-t thead th{color:var(--tx);background:rgba(16,24,50,.7)}.cmp-t tbody th{color:var(--tx);font-weight:600;white-space:nowrap}
+.aicard h2.hd{font-size:19px!important;line-height:1.25}

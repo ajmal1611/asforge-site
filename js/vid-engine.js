@@ -39,6 +39,13 @@
     for (k in look) f[k] = look[k];
     var sh = { off: 0, light: 0.5, medium: 0.9, strong: 1.5 }[o.sharpness]; if (sh != null) f.sharp = (f.sharp || 0) + sh;
     var dn = { off: 0, light: 0.5, strong: 1.2 }[o.denoise]; if (dn) f.denoise = dn;
+    var dt = { natural: { sharp: 0.7, clarity: 0.18 }, crisp: { sharp: 1.1, clarity: 0.3 }, ultra: { sharp: 1.6, clarity: 0.42 } }[o.detail];
+    if (dt) { f.sharp = (f.sharp || 0) + dt.sharp - (sh || 0); f.clarity = dt.clarity; }
+    if (o.haze) f.haze = 1; if (o.portrait) f.portrait = 1;
+    if (o.vignette) f.vig = (f.vig || 0) + o.vignette / 100; if (o.warm) f.warm = (f.warm || 0) + o.warm / 800;
+    if (o.sharpAdj) f.sharp = Math.max(0, (f.sharp || 0) + o.sharpAdj / 50);
+    if (o.zoom > 100) { f.zoom = o.zoom / 100; f.panx = (o.panx || 0) / 100; f.pany = (o.pany || 0) / 100; }
+    if (o.rotate) f.rotate = 1; if (o.flip) f.flip = 1;
     if (o.bright) f.bright = (f.bright || 0) + o.bright / 100; if (o.contrast) f.contrast = (f.contrast == null ? 1 : f.contrast) * (1 + o.contrast / 100); if (o.sat) f.sat = (f.sat == null ? 1 : f.sat) * (1 + o.sat / 100);
     return f;
   }
@@ -57,13 +64,29 @@
     return c;
   }
 
+  function loadImg(src) { return new Promise(function (res) { if (!src) return res(null); if (typeof src === 'string') { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; } else createImageBitmap(src).then(res, function () { res(null); }); }); }
+  function makeFrame(job, W, H) {
+    var kind = job.frame || 'none', hasLogo = !!job.logoImg, hasOv = !!job.overlayImg;
+    if (kind === 'none' && !hasLogo && !hasOv) return null;
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), u = Math.min(W, H) / 100;
+    if (kind === 'border' || kind === 'gold') { x.strokeStyle = kind === 'gold' ? '#E8C766' : '#FFFFFF'; x.lineWidth = u * 1.6; x.strokeRect(u * 2.2, u * 2.2, W - u * 4.4, H - u * 4.4); if (kind === 'gold') { x.lineWidth = u * 0.5; x.strokeRect(u * 3.6, u * 3.6, W - u * 7.2, H - u * 7.2); } }
+    else if (kind === 'cinema') { x.fillStyle = '#000'; var bh = H * 0.1; x.fillRect(0, 0, W, bh); x.fillRect(0, H - bh, W, bh); }
+    else if (kind === 'polaroid') { x.fillStyle = '#F7F4EE'; var m = u * 4; x.fillRect(0, 0, W, m); x.fillRect(0, 0, m, H); x.fillRect(W - m, 0, m, H); x.fillRect(0, H - u * 14, W, u * 14); }
+    else if (kind === 'brackets') { x.strokeStyle = '#FFFFFF'; x.lineWidth = u * 1.1; var L = u * 9, mg = u * 4; [[mg, mg, 1, 1], [W - mg, mg, -1, 1], [mg, H - mg, 1, -1], [W - mg, H - mg, -1, -1]].forEach(function (k) { x.beginPath(); x.moveTo(k[0], k[1] + k[3] * L); x.lineTo(k[0], k[1]); x.lineTo(k[0] + k[2] * L, k[1]); x.stroke(); }); }
+    else if (kind === 'neon') { x.shadowColor = '#FF3DCB'; x.shadowBlur = u * 3; x.strokeStyle = '#FF7AE0'; x.lineWidth = u * 0.9; x.strokeRect(u * 2.5, u * 2.5, W - u * 5, H - u * 5); x.shadowColor = '#19E8FF'; x.strokeStyle = '#7DEBFF'; x.strokeRect(u * 3.8, u * 3.8, W - u * 7.6, H - u * 7.6); }
+    if (hasOv) { var io = job.overlayImg; x.drawImage(io, 0, 0, io.width || io.naturalWidth, io.height || io.naturalHeight, 0, 0, W, H); }
+    if (hasLogo) { var lg = job.logoImg, lw = (lg.width || lg.naturalWidth), lh = (lg.height || lg.naturalHeight), sc = (W * (job.logoSize || 0.18)) / lw, w2 = lw * sc, h2 = lh * sc, mg2 = u * 3, pos = job.logoPos || 'br';
+      var lx = /l/.test(pos) ? mg2 : W - w2 - mg2, ly = /t/.test(pos) ? mg2 : H - h2 - mg2; x.globalAlpha = job.logoOpacity == null ? 1 : job.logoOpacity; x.drawImage(lg, lx, ly, w2, h2); x.globalAlpha = 1; }
+    return c;
+  }
+
   /* job: {file, info, plan{w,h,fps,vbps,abps}, fx, fit, trimStart, trimEnd, speed, fadeIO, mute, text.., textFor}  -> {promise, cancel} */
   function render(job, onProgress) {
     var cancelled = false, cleanup = [], rec, stopFn = null;
     var promise = new Promise(function (resolve, reject) {
       var P = job.plan, mime = pickMime(), canvas = document.createElement('canvas'); canvas.width = P.w; canvas.height = P.h;
       var gl; try { gl = root.ASGL.create(canvas); } catch (e) { return reject(new Error('NOGL')); }
-      gl.setText(makeText(job, P.w, P.h));
+      gl.setText(makeText(job, P.w, P.h)); gl.setFrame(makeFrame(job, P.w, P.h));
       var stream = canvas.captureStream(P.fps), actx = null, wake = null, isSlides = job.kind === 'slides', chunks = [], v = null, imgs = [], t0 = 0, total = 0, started = false, done = false;
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {}); } catch (e) {}
       function finishAll(err, ok) {
@@ -89,9 +112,13 @@
         var end = job.trimEnd > 0 ? Math.min(job.info.duration, job.trimEnd) : job.info.duration, start = Math.max(0, Math.min(end - 0.5, job.trimStart || 0)), speed = job.speed || 1;
         v.onerror = function () { finishAll(new Error('UNSUPPORTED')); };
         v.onloadeddata = function () {
-          if (!job.mute) { var d = audioDest(); if (d) { try { var src = actx.createMediaElementSource(v); src.connect(d); d.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); }); } catch (e) {} } }
+          var musicStart = null;
+          if (!job.mute || job.musicBuf) { var d = audioDest(); if (d) { try {
+            if (!job.mute) { var src = actx.createMediaElementSource(v), vg = actx.createGain(); vg.gain.value = job.volume == null ? 1 : job.volume; src.connect(vg); vg.connect(d); }
+            if (job.musicBuf) { var ms = actx.createBufferSource(); ms.buffer = job.musicBuf; ms.loop = true; var mg = actx.createGain(); mg.gain.value = job.musicVol == null ? 0.6 : job.musicVol; ms.connect(mg); mg.connect(d); musicStart = function () { ms.start(); }; cleanup.push(function () { try { ms.stop(); } catch (e) {} }); }
+            d.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); }); } catch (e) {} } }
           v.onseeked = function () {
-            v.onseeked = null; if (cancelled) return; startRec(); started = true; v.playbackRate = speed;
+            v.onseeked = null; if (cancelled) return; startRec(); started = true; if (musicStart) musicStart(); v.playbackRate = speed;
             var pr = v.play(); if (pr && pr.catch) pr.catch(function () { finishAll(new Error('BLOCKED')); });
             var stall = setInterval(function () { if (started && !done && (v.ended || v.currentTime >= end - 0.03)) end2(); }, 400); cleanup.push(function () { clearInterval(stall); });
             sched();
@@ -140,5 +167,5 @@
     });
     return { promise: promise, cancel: function () { stopFn && stopFn(); } };
   }
-  root.ASVid = { supported: supported, probe: probe, planCompress: planCompress, planEnhance: planEnhance, fxFrom: fxFrom, render: render, even: even, pickMime: pickMime };
+  root.ASVid = { supported: supported, probe: probe, planCompress: planCompress, planEnhance: planEnhance, fxFrom: fxFrom, render: render, loadImg: loadImg, even: even, pickMime: pickMime };
 })(window);
