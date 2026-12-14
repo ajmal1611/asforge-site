@@ -3,7 +3,7 @@
   var CONFIG = {
     // Where the Windows installer lives. Now: Google Drive direct link. Later: your GitHub Releases link.
     downloadUrl: "https://drive.google.com/uc?export=download&id=1Zin_GlSMAL0MabE-aLyw9UVgbLyjiVEy",
-    version: "0.8.0",
+    version: "0.8.1",
     whatsapp: "https://wa.me/923211478590",
     email: "hello@asforge.app"
   };

@@ -53,7 +53,7 @@ layers = '<div class="top"></div>\n<div class="nebula"></div>\n<div class="hex" 
 # ---------- fix up shared text ----------
 def fix(h):
     h = h.replace("about 215 MB. ", "")
-    h = h.replace("Version 0.8.0 · Windows 10 and 11 · ", 'Version <span data-ver>0.8.0</span> · Windows 10 and 11. ')
+    h = h.replace("Version 0.8.1 · Windows 10 and 11 · ", 'Version <span data-ver>0.8.1</span> · Windows 10 and 11. ')
     h = h.replace('<a class="b3d" href="#download" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;font-size:18px;padding:18px 36px;border-radius:14px">Download for Windows</a>',
                   '<a class="b3d" data-dl href="https://drive.google.com/uc?export=download&id=1Zin_GlSMAL0MabE-aLyw9UVgbLyjiVEy" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;font-size:18px;padding:18px 36px;border-radius:14px">Download for Windows</a>')
     h = h.replace('href="https://wa.me/923211478590"', 'data-wa href="https://wa.me/923211478590"')
@@ -203,7 +203,7 @@ TOOL_CSS = ["/css/tools.css"]
 # ---------- HOME ----------
 home = fix(hero + sec("download") + sec("about") + sec("lab") + sec("mech") + sec("specs") + sec("live") + sec("plans")) + tools_strip() + fix(cta)
 home = home.replace('href="#about">About AS Forge', 'href="/about">About AS Forge')
-w("/", page("/", "AS Forge | Fast, secure software from the future", "AS Forge builds fast, secure desktop software. Our first product, AS Fetchly, downloads YouTube and TikTok videos, playlists and profiles up to 4K.", home, "/", [ORG, APP], css=TOOL_CSS, js=["/js/fx.js"]))
+w("/", open(os.path.join(ROOT, "_build", "home.html"), encoding="utf-8").read())  # new Nova home (built by build_prod.py)
 
 # ---------- FETCHLY ----------
 steps = [("Download the installer", "Use the Download button. It is one setup file."),
@@ -216,7 +216,9 @@ install = block(f'<div class="mono" style="font-size:13px;letter-spacing:.12em;c
 fh = pagehead("PRODUCT · DESKTOP APP", "#FFC53D", 'AS Fetchly: <span class="g" style="background-image:linear-gradient(90deg,#19E8FF,#7B61FF,#FF3DCB,#FF8A3D,#FFC53D,#19E8FF);-webkit-background-clip:text;background-clip:text;color:transparent">download anything you own.</span>',
               "Save YouTube and TikTok videos, playlists and whole profiles in 144p to 4K. Auto-download new videos daily, cut clips, and keep everything neatly named.",
               '<div style="display:flex;flex-wrap:wrap;gap:20px"><a class="b3d" data-dl href="https://drive.google.com/uc?export=download&id=1Zin_GlSMAL0MabE-aLyw9UVgbLyjiVEy" style="background:linear-gradient(135deg,#FFC53D,#FF5A1F);--sh:#9a3a0a;color:#04120A;font-weight:700;font-size:17px;padding:17px 32px;border-radius:14px">Download for Windows</a><a class="ghost" href="#plans" style="border:1.5px solid rgba(160,200,255,.5);color:#E6F0FF;font-weight:600;font-size:17px;padding:15.5px 30px;border-radius:14px">Free vs Pro</a></div>')
-fetch = fix(fh + sec("download") + sec("specs") + sec("mech") + sec("live") + sec("plans") + install + cta)
+
+new081 = block('<div class="mono" style="font-size:13px;letter-spacing:.12em;color:#3DFFB0;margin-bottom:16px">// NEW IN 0.8.1</div><h2 class="hd" style="margin:0 0 14px;font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.06">Downloads that survive real life.</h2><p style="margin:0 0 36px;max-width:640px;font-size:18px;line-height:1.7;color:#C5D2EC">Version 0.8.1 makes long downloads safer and keeps your folder tidy.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px">' + "".join(f'<div class="panel fu1" style="min-width:0;border-radius:18px;border:1px solid {c}66;background:rgba(8,12,28,.9);padding:28px 26px;box-sizing:border-box"><div class="mono" style="font-size:12px;letter-spacing:.1em;color:{c};margin-bottom:12px">{k}</div><div class="hd" style="font-weight:700;font-size:22px;margin-bottom:10px">{t}</div><p style="margin:0;line-height:1.7;color:#C5D2EC">{d}</p></div>' for k,c,t,d in [("PAUSE", "#FFC53D", "Pause and resume", "Stop any download and carry on later from the same spot."), ("RECOVER", "#19E8FF", "Power-cut recovery", "If the light goes off, AS Fetchly continues the work when you open it again."), ("TIDY", "#FF3DCB", "Automatic clean-up", "It can delete the previous video automatically when a new one is added.")]) + '</div>')
+fetch = fix(fh + sec("download") + new081 + sec("specs") + sec("mech") + sec("live") + sec("plans") + install + cta)
 fetch = fetch.replace('href="#download">Download free', 'href="#download">Download free')
 w("/fetchly", page("/fetchly", "AS Fetchly | YouTube and TikTok downloader for Windows | AS Forge", "AS Fetchly downloads YouTube and TikTok videos, playlists and profiles in up to 4K. Auto-download, video cutting, English and Urdu. Free to start.", fetch, "/fetchly", [ORG, APP]))
 
